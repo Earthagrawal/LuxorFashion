@@ -276,7 +276,7 @@ def extract_hierarchical_filters(query: str, llm) -> dict:
     try:
         logger.info(f"[EXTRACT] Invoking LLM for query: '{query}'")
         response = llm.invoke(prompt)
-        content = response.content.strip()
+        content = response.text.strip()
         if content.startswith("```json"): content = content[7:]
         elif content.startswith("```"): content = content[3:]
         if content.endswith("```"): content = content[:-3]

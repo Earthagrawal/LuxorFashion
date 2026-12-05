@@ -15,7 +15,7 @@ The platform runs as four coordinated services launched together via `scripts/ru
 
 ## Key Features
 
-- **Natural-Language Knowledge Graph Search** (`utils/Search/`): Extracts fashion entities and attributes with Azure OpenAI, resolves semantic terms using embeddings, and builds Cypher queries against Neo4j.
+- **Natural-Language Knowledge Graph Search** (`utils/Search/`): Extracts fashion entities and attributes with Google Gemini, resolves semantic terms using embeddings, and builds Cypher queries against Neo4j.
 - **AP2 Mandate Signing & Verification** (`Models/mandate_models.py`, `utils/Auth/crypto_utils.py`): Signs and verifies Intent, Cart, and Payment mandates using ES256 (ECDSA P-256) keys persisted in SQLite.
 - **Interactive Storefront UI** (`src/mcp_server/ui/`): Modular HTML views for product discovery, cart management, Razorpay checkout, and order receipts rendered inside MCP Apps clients.
 - **Conditional / Price-Drop Orders** (`scripts/simulate_price_drop.py`): Supports scheduled future purchases that authorize via Razorpay and trigger automatically when a SKU price drops below a target threshold.
@@ -28,7 +28,7 @@ The platform runs as four coordinated services launched together via `scripts/ru
 ## Project Structure
 
 ```text
-├── Connectors/         # Clients for Azure OpenAI, Neo4j, SQLite, Event Hub, and Razorpay
+├── Connectors/         # Clients for Google Gemini, Neo4j, SQLite, Event Hub, and Razorpay
 ├── Models/             # Pydantic schemas for AP2 mandates and agent tool payloads
 ├── scripts/            # Orchestration (run_all.py), inventory restock, price-drop simulator
 ├── src/
@@ -60,11 +60,11 @@ pip install -r requirements.txt
 Create a `.env` file in the project root with your credentials and service configuration:
 
 ```env
-# Azure OpenAI
-AZURE_OPENAI_API_KEY=your_azure_openai_key
-AZURE_API_VERSION=2024-02-01
-AZURE_DEPLOYMENT_NAME=your_chat_deployment
-AZURE_ENDPOINT=https://your-resource.openai.azure.com/
+# Google Gemini
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_EMBEDDING_MODEL=gemini-embedding-001
+GEMINI_EMBEDDING_DIMENSIONS=1536  # must match the Neo4j vector index dimension
 
 # Neo4j Knowledge Graph
 NEO4J_URI=bolt://localhost:7687
@@ -106,7 +106,23 @@ MPP_URL=http://localhost:8003
 python -m Connectors.database_client
 ```
 
-### 4. Run All Services
+### 4. Load the Demo Catalog into Neo4j
+
+Neo4j can be a Neo4j Aura instance (`NEO4J_URI=neo4j+s://<id>.databases.neo4j.io`) or a local container:
+
+```bash
+docker run -d --name luxor-neo4j -p 7474:7474 -p 7687:7687 \
+  -v luxor-neo4j-data:/data -e NEO4J_AUTH=neo4j/<password> neo4j:5.26
+```
+
+Then seed the sample catalog (47 articles, 7 stores, Gemini vector indexes). Re-running replaces only the demo data:
+
+```bash
+python scripts/seed_demo_catalog.py            # ~2 min on the Gemini free tier
+python scripts/seed_demo_catalog.py --no-embed # skip embeddings
+```
+
+### 5. Run All Services
 
 ```bash
 python scripts/run_all.py
@@ -118,4 +134,15 @@ Or using the startup script:
 bash startup.sh
 ```
 
-Once running, the MCP endpoint is available at `http://localhost:8000/mcp`.
+Once running, the MCP endpoint is available at `http://localhost:8000/mcp`. Connect an MCP client (e.g. MCP Inspector) and sign in with Google; the OAuth client must allow the redirect URI `http://localhost:8000/auth/callback`.
+
+### 6. Demo a Conditional Price-Drop Order
+
+After scheduling a future purchase for an article with a target price, drop its price and fire the Payment Processor webhook:
+
+```bash
+python scripts/simulate_price_drop.py                               # interactive
+python scripts/simulate_price_drop.py --sku LXR-SH-002 --price 499  # one-liner
+```
+
+The webhook defaults to `http://localhost:$MPP_PORT/webhook/catalog_update`; set `MPP_WEBHOOK_URL` to target a deployed or ngrok URL.

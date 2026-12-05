@@ -59,7 +59,7 @@ def extract_entities_from_query(query: str, llm, embedding_model, driver) -> Dis
     logger.warning(f"[PERF] llm_invoke: {time.time() - _t0:.3f}s")
 
     try:
-        content = response.content.strip()
+        content = response.text.strip()
         if content.startswith("```json"): content = content[7:]
         elif content.startswith("```"): content = content[3:]
         if content.endswith("```"): content = content[:-3]
@@ -99,5 +99,5 @@ def extract_entities_from_query(query: str, llm, embedding_model, driver) -> Dis
 
         return DiscoveryRequest(entities=entities)
     except Exception as e:
-        logger.error(f"[LLM] Failed to parse LLM response: {response.content}")
+        logger.error(f"[LLM] Failed to parse LLM response: {response.text}")
         raise ValueError("LLM failed to return a valid JSON entities array")

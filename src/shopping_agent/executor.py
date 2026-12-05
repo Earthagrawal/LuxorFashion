@@ -69,7 +69,7 @@ class ShoppingAgentExecutor(AgentExecutor):
                 if hasattr(m, "type") and m.type == "ai" and m.content
             ]
             response_text = (
-                ai_messages[-1].content if ai_messages else "No response generated."
+                ai_messages[-1].text if ai_messages else "No response generated."
             )
 
             await event_queue.enqueue_event(
