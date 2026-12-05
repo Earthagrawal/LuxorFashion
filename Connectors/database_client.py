@@ -8,6 +8,8 @@ logger = logging.getLogger(__name__)
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "databases", "app.db")
 
 def get_db_connection():
+    # databases/ is gitignored, so it may not exist on a fresh clone
+    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     return sqlite3.connect(DB_PATH)
 
 def init_db():
