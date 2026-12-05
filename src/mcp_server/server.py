@@ -972,11 +972,22 @@ def _deduct_inventory_for_cart(cart):
         with driver.session() as session:
             selected_skus = [s for s in cart.sku_list if getattr(s, 'selected', False)]
             for s in selected_skus:
+                qty = getattr(s, 'selected_qty', 1)
+                # Current catalog: stock lives on the Article-[:STOCKED_IN]->Store edge.
+                # Deduct from the store holding the most stock.
+                session.run("""
+                    MATCH (a:Article)-[inv:STOCKED_IN]->(:Store)
+                    WHERE a.id = $sku_id OR a.name = $sku_name
+                    WITH inv ORDER BY inv.available_stock DESC LIMIT 1
+                    SET inv.available_stock = CASE WHEN inv.available_stock >= $qty
+                                                   THEN inv.available_stock - $qty ELSE 0 END
+                """, sku_id=s.sku_id, sku_name=s.sku_name, qty=qty)
+                # Legacy catalog: SKU nodes with a `stock` property.
                 session.run("""
                     MATCH (sku:SKU)
                     WHERE sku.sku_id = $sku_id OR sku.name = $sku_name
                     SET sku.stock = CASE WHEN sku.stock >= $qty THEN sku.stock - $qty ELSE 0 END
-                """, sku_id=s.sku_id, sku_name=s.sku_name, qty=getattr(s, 'selected_qty', 1))
+                """, sku_id=s.sku_id, sku_name=s.sku_name, qty=qty)
         logger.info(f"[MCP] Decremented inventory in Neo4j for {len(selected_skus)} items after successful payment")
     except Exception as e:
         logger.error(f"[MCP] Failed to decrement inventory: {e}")
