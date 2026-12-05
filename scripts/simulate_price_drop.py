@@ -1,198 +1,140 @@
 """
 simulate_price_drop.py — Neo4j Price Drop Simulator + Webhook Trigger
 ══════════════════════════════════════════════════════════════════════
-Interactive CLI to:
-  1. Connect to Neo4j and list products with current SKU prices.
-  2. Let the user pick a product and set a new (lower) price.
-  3. Mutate the SKU price in Neo4j.
-  4. POST the change to the MPP webhook to trigger any conditional orders.
+  1. List Articles with their current selling price (from STOCKED_IN edges).
+  2. Pick an Article and set a new (lower) selling price.
+  3. Update every STOCKED_IN.selling_price for that Article in Neo4j.
+  4. POST the change to the MPP webhook so any conditional (price-drop)
+     orders whose target is met are charged automatically.
 
-Usage:
-    python simulate_price_drop.py
+Usage (from project root):
+    .venv/Scripts/python scripts/simulate_price_drop.py                         # interactive
+    .venv/Scripts/python scripts/simulate_price_drop.py --sku LXR-SH-002 --price 499
+
+The webhook goes to the local Payment Processor by default
+(http://localhost:$MPP_PORT/webhook/catalog_update). Set MPP_WEBHOOK_URL in
+.env to target a deployed / ngrok URL instead.
 """
 
-import json
 import os
-import requests
+import sys
+import json
+import argparse
+
+import httpx
 from dotenv import load_dotenv
-from neo4j import GraphDatabase
 
-load_dotenv()
+PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
-# ── Neo4j connection ──
-NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
-NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "password")
+load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
-# ── MPP Webhook ──
+from Connectors.neo4j_client import get_driver  # noqa: E402
+
 MPP_PORT = os.getenv("MPP_PORT", "8003")
-WEBHOOK_URL = f"https://easypharmacyac2-erf4eacdedh2bth2.eastus-01.azurewebsites.net/webhook/catalog_update"
+WEBHOOK_URL = os.getenv("MPP_WEBHOOK_URL") or f"http://localhost:{MPP_PORT}/webhook/catalog_update"
 
 
-def get_driver():
-    return GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
-
-
-def list_products(driver):
-    """Fetch all products with their SKU prices AND product-level ID.
-    
-    Returns both:
-      - sku_id: Neo4j SKU node ID (e.g., "SKU-VIC-011") — used for Neo4j updates
-      - product_id: Product node ID (e.g., "P011") — used in mandate matching
-    """
+def list_articles(driver):
     query = """
-        MATCH (p:Product)-[:AVAILABLE_AS]->(sku:SKU)
-        RETURN p.name AS product_name,
-               p.id AS product_id,
-               sku.id AS sku_id,
-               sku.name AS sku_name,
-               sku.price AS price,
-               sku.stock AS stock
-        ORDER BY p.name, sku.price
+        MATCH (a:Article)
+        OPTIONAL MATCH (a)-[inv:STOCKED_IN]->(:Store)
+        WITH a, max(inv.selling_price) AS selling_price, max(inv.mrp) AS mrp,
+             sum(coalesce(inv.available_stock, 0)) AS stock
+        RETURN a.id AS id, a.name AS name,
+               coalesce(selling_price, a.price) AS price,
+               coalesce(mrp, a.price) AS mrp, stock
+        ORDER BY a.id
     """
     with driver.session() as session:
-        results = session.run(query)
-        return [dict(r) for r in results]
+        return [dict(r) for r in session.run(query)]
 
 
-def update_sku_price(driver, sku_id: str, new_price: float):
-    """Update a specific SKU's price in Neo4j."""
+def update_article_price(driver, article_id: str, new_price: float):
     query = """
-        MATCH (sku:SKU {id: $sku_id})
-        SET sku.price = $new_price
-        RETURN sku.id AS sku_id, sku.name AS name, sku.price AS price
+        MATCH (a:Article {id: $id})
+        OPTIONAL MATCH (a)-[inv:STOCKED_IN]->(:Store)
+        SET inv.selling_price = $new_price
+        WITH a, count(inv) AS edges
+        RETURN a.id AS id, a.name AS name, edges
     """
     with driver.session() as session:
-        result = session.run(query, sku_id=sku_id, new_price=new_price)
-        record = result.single()
-        if record:
-            return dict(record)
-        return None
+        record = session.run(query, id=article_id, new_price=new_price).single()
+        return dict(record) if record else None
 
 
-def trigger_webhook(product_id: str, sku_id: str, new_price: float):
-    """POST the price update to the MPP webhook.
-    
-    Sends the product_id (P011) as `sku_id` in the payload because
-    that's the ID format stored in payment mandates. Also sends the
-    Neo4j sku_id for reference.
-    """
-    payload = {
-        "sku_id": product_id,       # This is what mandates store (e.g., "P011")
-        "neo4j_sku_id": sku_id,     # For audit/debug (e.g., "SKU-VIC-011")
-        "new_price": new_price,
-        "status": "in_stock",
-    }
+def trigger_webhook(article_id: str, new_price: float):
+    # The cart/payment mandates store the Article id as `sku_id`.
+    payload = {"sku_id": article_id, "new_price": new_price, "status": "in_stock"}
     try:
-        resp = requests.post(WEBHOOK_URL, json=payload, timeout=15)
-        return resp.json()
-    except requests.exceptions.ConnectionError:
-        return {"error": f"Could not connect to MPP webhook at {WEBHOOK_URL}. Is the server running?"}
+        resp = httpx.post(WEBHOOK_URL, json=payload, timeout=30)
+        try:
+            return resp.json()
+        except ValueError:
+            return {"status_code": resp.status_code, "body": resp.text[:300]}
+    except httpx.ConnectError:
+        return {"error": f"Could not connect to {WEBHOOK_URL}. Is the Payment Processor running?"}
     except Exception as e:
         return {"error": str(e)}
 
 
+def _prompt_float(msg):
+    while True:
+        try:
+            v = float(input(msg))
+            if v >= 0:
+                return v
+            print("  Price must be non-negative.")
+        except (ValueError, EOFError):
+            print("  Enter a valid number.")
+
+
 def main():
-    print("\n" + "=" * 60)
-    print("  📉 Neo4j Price Drop Simulator")
-    print("=" * 60)
+    parser = argparse.ArgumentParser(description="Drop an Article's price and fire the MPP webhook.")
+    parser.add_argument("--sku", help="Article id, e.g. LXR-SH-002")
+    parser.add_argument("--price", type=float, help="New selling price")
+    args = parser.parse_args()
 
     driver = get_driver()
-
-    # 1. List all products
-    print("\n🔍 Fetching products from Neo4j...")
-    skus = list_products(driver)
-
-    if not skus:
-        print("❌ No products found in the database.")
-        driver.close()
+    articles = list_articles(driver)
+    if not articles:
+        print("No Article nodes found. Run scripts/seed_demo_catalog.py first.")
         return
+    by_id = {a["id"]: a for a in articles}
 
-    # Group by product
-    products = {}
-    for s in skus:
-        name = s["product_name"]
-        if name not in products:
-            products[name] = []
-        products[name].append(s)
-
-    print(f"\n📦 Found {len(products)} products:\n")
-    product_list = list(products.keys())
-    for i, name in enumerate(product_list, 1):
-        first_sku = products[name][0]
-        prices = [s["price"] for s in products[name]]
-        price_range = f"£{min(prices)}" if min(prices) == max(prices) else f"£{min(prices)} - £{max(prices)}"
-        pid = first_sku.get("product_id", "?")
-        print(f"  [{i}] {name} (ID: {pid}, {price_range}, {len(products[name])} SKU(s))")
-
-    # 2. User selects a product
-    while True:
-        try:
-            choice = int(input("\n🎯 Select product number: ")) - 1
-            if 0 <= choice < len(product_list):
-                break
-            print("  ❌ Invalid choice. Try again.")
-        except (ValueError, EOFError):
-            print("  ❌ Enter a valid number.")
-
-    selected_name = product_list[choice]
-    selected_skus = products[selected_name]
-
-    print(f"\n📋 SKUs for '{selected_name}':")
-    for i, s in enumerate(selected_skus, 1):
-        stock_str = f", stock={s['stock']}" if s.get("stock") is not None else ""
-        pid = s.get("product_id", "?")
-        print(f"  [{i}] {s['sku_id']} (Product: {pid}) — {s['sku_name']} — £{s['price']}{stock_str}")
-
-    # Select SKU
-    if len(selected_skus) == 1:
-        sku_choice = 0
+    print("\n" + "=" * 60 + "\n  Price Drop Simulator\n" + "=" * 60)
+    if args.sku:
+        if args.sku not in by_id:
+            print(f"Unknown Article id '{args.sku}'.")
+            return
+        target = by_id[args.sku]
     else:
+        print(f"\n{len(articles)} articles:\n")
+        for i, a in enumerate(articles, 1):
+            print(f"  [{i:>2}] {a['id']:<11} {a['name']:<34} £{a['price']:>8.2f}  (mrp £{a['mrp']:.2f}, stock {a['stock']})")
         while True:
             try:
-                sku_choice = int(input("\n🎯 Select SKU number: ")) - 1
-                if 0 <= sku_choice < len(selected_skus):
+                idx = int(input("\nSelect article number: ")) - 1
+                if 0 <= idx < len(articles):
                     break
-                print("  ❌ Invalid choice.")
             except (ValueError, EOFError):
-                print("  ❌ Enter a valid number.")
+                pass
+            print("  Invalid choice.")
+        target = articles[idx]
 
-    target_sku = selected_skus[sku_choice]
-    current_price = target_sku["price"]
-    product_id = target_sku.get("product_id", target_sku["sku_id"])
+    print(f"\n{target['name']} ({target['id']}) — current price £{target['price']:.2f}")
+    new_price = args.price if args.price is not None else _prompt_float("New price: £")
 
-    # 3. Get new price
-    print(f"\n💰 Current price of '{target_sku['sku_name']}': £{current_price}")
-    print(f"   Product ID (mandate key): {product_id}")
-    print(f"   Neo4j SKU ID: {target_sku['sku_id']}")
-    while True:
-        try:
-            new_price = float(input("💸 Enter new price: £"))
-            if new_price >= 0:
-                break
-            print("  ❌ Price must be non-negative.")
-        except (ValueError, EOFError):
-            print("  ❌ Enter a valid number.")
-
-    # 4. Apply the change in Neo4j
-    print(f"\n⏳ Updating price in Neo4j: £{current_price} → £{new_price}...")
-    result = update_sku_price(driver, target_sku["sku_id"], new_price)
-
-    if result:
-        print(f"  ✅ Neo4j updated: {result['sku_id']} → £{result['price']}")
-    else:
-        print(f"  ❌ Failed to update SKU in Neo4j!")
-        driver.close()
-        return
-
-    # 5. Trigger the webhook (using product_id, NOT sku_id)
-    print(f"\n🔔 Triggering MPP webhook at {WEBHOOK_URL}...")
-    print(f"   Sending product_id={product_id} (not Neo4j sku_id={target_sku['sku_id']})")
-    webhook_result = trigger_webhook(product_id, target_sku["sku_id"], new_price)
-    print(f"  📨 Webhook response: {json.dumps(webhook_result)}")
-
+    result = update_article_price(driver, target["id"], new_price)
     driver.close()
-    print("\n✅ Done!\n")
+    if not result:
+        print("Failed to update the Article in Neo4j.")
+        return
+    print(f"Neo4j updated: {result['id']} -> £{new_price:.2f} on {result['edges']} store edge(s)")
+
+    print(f"\nPOST {WEBHOOK_URL}")
+    print(f"Webhook response: {json.dumps(trigger_webhook(target['id'], new_price), indent=2)}")
 
 
 if __name__ == "__main__":
