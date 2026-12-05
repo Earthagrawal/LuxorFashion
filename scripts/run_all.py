@@ -19,6 +19,13 @@ SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 # AND we run the modules from src.
 env = os.environ.copy()
 env["PYTHONPATH"] = f"{PROJECT_ROOT}{os.pathsep}{env.get('PYTHONPATH', '')}"
+# Log messages contain emoji/arrows; force UTF-8 so Windows consoles (cp1252) don't raise UnicodeEncodeError.
+env.setdefault("PYTHONUTF8", "1")
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
 
 SERVERS = [
     {
