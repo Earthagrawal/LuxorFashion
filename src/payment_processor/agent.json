@@ -1,0 +1,25 @@
+{
+  "name": "Merchant Payment Processor (MPP)",
+  "description": "Merchant Payment Processor — creates Razorpay payment links and verifies payment completion with AP2 mandate verification.",
+  "version": "1.0.0",
+  "url": "http://localhost:8003",
+  "protocol": "A2A",
+  "default_input_modes": ["text"],
+  "default_output_modes": ["text"],
+  "capabilities": {
+    "streaming": false,
+    "mandate_signing": "ES256"
+  },
+  "skills": [
+    {
+      "id": "payment_processing",
+      "name": "Payment Processing",
+      "description": "Creates Razorpay payment links from payment mandates and verifies payment completion.",
+      "tags": ["payment", "razorpay", "verification"],
+      "examples": [
+        "Process this payment mandate",
+        "Complete the payment for this order"
+      ]
+    }
+  ]
+}

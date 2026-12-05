@@ -1,0 +1,19 @@
+{
+  "name": "Shopping Agent (SA)",
+  "description": "Luxor Fashion Shopping Agent — your personal shopping assistant",
+  "version": "1.0.0",
+  "protocol": "A2A",
+  "default_input_modes": ["text"],
+  "default_output_modes": ["text"],
+  "capabilities": {
+    "streaming": false
+  },
+  "skills": [
+    {
+      "id": "apparel_shopping",
+      "name": "Apparel Shopping Assistant",
+      "description": "End-to-end shopping assistant for Luxor Fashion. Handles product search, cart management, payment processing, and receipt generation. Orchestrates between Merchant Agent and Payment Processor.",
+      "tags": ["shopping", "apparel", "luxor", "cart", "payment"]
+    }
+  ]
+}

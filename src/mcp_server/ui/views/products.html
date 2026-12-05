@@ -1,0 +1,784 @@
+<!-- ═══════════════════ PRODUCTS VIEW — CSS ═══════════════════ -->
+<!--VIEW_CSS_START-->
+/* ── Product Toolbar ── */
+.products-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px;
+flex-wrap: wrap; flex-shrink: 0; }
+.toolbar-group { display: flex; align-items: center; gap: 6px; }
+.toolbar-label { font-size: 11px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing:
+0.3px; }
+.toolbar-btn { background: var(--bg-input); border: 1px solid var(--border-light); color: var(--text-secondary);
+padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+display: flex; align-items: center; gap: 4px; }
+.toolbar-btn:hover { background: var(--bg-input-hover); }
+.toolbar-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.toolbar-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+/* ── Horizontal Product Carousel ── */
+.products-scroll-wrapper { position: relative; flex: 1; overflow-y: auto; min-height: 0; }
+.products-scroll { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory;
+-webkit-overflow-scrolling: touch; padding: 4px 0 12px; scrollbar-width: none; }
+.products-scroll::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+.scroll-arrow { position: absolute; top: 50%; transform: translateY(-60%); width: 32px; height: 32px; border-radius:
+50%; background: var(--bg-card); border: 1px solid var(--border-card); box-shadow: 0 2px 8px var(--shadow-arrow);
+display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; transition: all 0.2s;
+font-size: 14px; color: var(--text-icon); }
+.scroll-arrow:hover { background: var(--bg-card-hover); box-shadow: 0 3px 12px var(--shadow-arrow-hover); }
+.scroll-arrow.left { left: -6px; }
+.scroll-arrow.right { right: -6px; }
+.scroll-arrow.hidden { opacity: 0; pointer-events: none; }
+
+/* ── Filters Toolbar ── */
+.filters-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; padding: 0 4px; }
+.filter-btn { background: var(--bg-input); border: 1px solid var(--border-light); color: var(--text-secondary); padding: 4px 12px; border-radius: 12px; font-size: 11px; cursor: pointer; transition: all 0.2s; }
+.filter-btn:hover { background: var(--bg-input-hover); }
+.filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ── Default: Horizontal Carousel (layout-horizontal) ── */
+.product-card { flex: 0 0 200px; min-height: 400px; background: var(--bg-card); border: 1px solid var(--border-product);
+border-radius: 16px; padding: 16px 14px; display: flex; flex-direction: column; align-items: center; text-align: center;
+gap: 6px; transition: all 0.2s ease; cursor: pointer; scroll-snap-align: start; }
+.product-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--shadow-card); }
+.product-card.selected { border-color: var(--accent); box-shadow: 0 6px 20px rgba(124,131,195,0.18); }
+.product-icon { width: 100%; height: 180px; border-radius: 12px; background: var(--bg-card-hover); display: flex;
+align-items: center; justify-content: center; transition: background 0.2s ease; overflow: hidden; padding: 0; }
+.product-icon img { width: 100%; height: 100%; object-fit: contain; border-radius: 12px; padding: 8px; }
+.product-icon svg { width: 44px; height: 44px; stroke: var(--text-icon); fill: none; stroke-width: 1.5; stroke-linecap:
+round; stroke-linejoin: round; transition: stroke 0.2s ease; }
+.product-card.selected .product-icon { background: var(--accent-bg); }
+.product-card.selected .product-icon svg { stroke: var(--accent); }
+.product-title { font-size: 13px; font-weight: 600; color: var(--text-main); line-height: 1.35; min-height: 36px;
+overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; width: 100%; }
+.product-brand { font-size: 11px; color: var(--text-muted); font-weight: 500; font-style: italic; width: 100%; overflow:
+hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-meta { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 6px; }
+.product-qty { font-size: 11px; color: var(--text-icon-cart); background: var(--bg-input); padding: 2px 8px;
+border-radius: 6px; font-weight: 500; white-space: nowrap; }
+.product-price { font-size: 18px; font-weight: 800; color: var(--accent); letter-spacing: -0.3px; }
+.product-tags-section { width: 100%; text-align: left; }
+.product-tags-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px;
+margin-bottom: 3px; font-weight: 600; }
+.product-tags-list { font-size: 10px; color: var(--text-secondary); line-height: 1.5; display: -webkit-box;
+-webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.product-add-btn { background: var(--bg-input); color: var(--text-secondary); border: none; padding: 8px 0;
+border-radius: 10px; font-size: 12px; font-weight: 500; cursor: pointer; width: 100%; transition: all 0.2s; margin-top:
+auto; }
+.product-add-btn:hover { background: var(--bg-input-hover); }
+.product-card.selected .product-add-btn { background: var(--accent); color: #fff; }
+
+/* ── Quantity Control ── */
+.qty-control { display: flex; align-items: center; gap: 0; width: 100%; border-radius: 10px; overflow: hidden; border:
+1px solid var(--border-card); margin-top: auto; }
+.qty-btn { background: var(--bg-input); color: var(--text-main); border: none; padding: 8px 0; font-size: 16px;
+font-weight: 700; cursor: pointer; transition: all 0.2s; flex: 0 0 36px; display: flex; align-items: center;
+justify-content: center; }
+.qty-btn:hover:not(:disabled) { background: var(--accent-bg); color: var(--accent); }
+.qty-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.qty-btn.qty-minus { border-right: 1px solid var(--border-card); }
+.qty-btn.qty-plus { border-left: 1px solid var(--border-card); }
+.qty-value { flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: var(--accent); background:
+var(--bg-card); padding: 8px 0; }
+.product-card.selected .qty-control { border-color: var(--accent); }
+
+/* ── Schedule Button ── */
+.product-actions-row { display: flex; gap: 6px; width: 100%; margin-top: auto; }
+.product-schedule-btn { background: var(--bg-input); color: var(--text-icon); border: 1px solid var(--border-light);
+padding: 4px; border-radius: 10px; font-size: 14px; cursor: pointer; transition: all 0.2s; display: flex; align-items:
+center; justify-content: center; flex-shrink: 0; width: 38px; height: 38px; }
+.product-schedule-btn:hover { background: var(--accent-bg); border-color: var(--accent); }
+.product-schedule-btn.scheduled { background: var(--accent); color: #fff; border-color: var(--accent); }
+.product-add-btn { flex: 1; }
+
+/* ── Schedule Clock Loader (inside button) ── */
+.sched-clock-loader {
+width: 16px; aspect-ratio: 1; color: var(--text-icon);
+border: 2.5px solid; box-sizing: border-box; border-radius: 50%;
+animation: sched-clock 2s infinite linear; position: relative;
+}
+.product-schedule-btn:hover .sched-clock-loader { color: var(--accent); }
+.product-schedule-btn.scheduled .sched-clock-loader { color: #fff; animation: none; background: none; }
+.sched-clock-loader:before {
+content: ""; position: absolute; height: 5px;
+inset: auto calc(50% - 2.5px) 100%; border-radius: 1.5px 1.5px 0 0;
+background: linear-gradient(currentColor 0 0) top/100% 30%, linear-gradient(currentColor 0 0) top/50% 100%;
+background-repeat: no-repeat;
+}
+.sched-clock-loader:after {
+content: ""; position: absolute; inset: -2px -2.5px auto; height: 4px;
+background: radial-gradient(farthest-side,currentColor 94%,#0000) left, radial-gradient(farthest-side,currentColor
+94%,#0000) right;
+background-size: 4px 4px; background-repeat: no-repeat;
+}
+@keyframes sched-clock {
+0% {background: conic-gradient(var(--accent) 0 ,#0000 0)}
+12.5%{background: conic-gradient(var(--accent) 45deg ,#0000 46deg)}
+25% {background: conic-gradient(var(--accent) 90deg ,#0000 91deg)}
+37.5%{background: conic-gradient(var(--accent) 135deg,#0000 136deg)}
+50% {background: conic-gradient(var(--accent) 180deg,#0000 181deg)}
+62.5%{background: conic-gradient(var(--accent) 225deg,#0000 226deg)}
+75% {background: conic-gradient(var(--accent) 270deg,#0000 271deg)}
+87.5%{background: conic-gradient(var(--accent) 315deg,#0000 316deg)}
+100% {background: conic-gradient(var(--accent) 360deg,#0000 360deg)}
+}
+
+/* ── Schedule Modal ── */
+.schedule-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay-bg);
+z-index: 1000; display: none; align-items: center; justify-content: center; animation: fadeIn 0.2s ease; }
+.schedule-modal-overlay.active { display: flex; }
+.schedule-modal { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 16px; padding: 24px;
+width: 300px; max-width: 90%; box-shadow: 0 8px 32px var(--shadow-modal); }
+.schedule-modal-title { font-size: 15px; font-weight: 600; color: var(--text-main); margin-bottom: 4px; }
+.schedule-modal-subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.4; }
+.schedule-modal-product { font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 12px; }
+.schedule-modal-current { font-size: 12px; color: var(--text-secondary); margin-bottom: 14px; }
+.schedule-input-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.schedule-input-row label { font-size: 13px; color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
+.schedule-input-row input { flex: 1; padding: 9px 12px; border: 1px solid var(--border-card); border-radius: 10px;
+font-size: 14px; background: var(--bg-input); color: var(--text-main); outline: none; transition: border-color 0.2s; }
+.schedule-input-row input:focus { border-color: var(--accent); }
+.schedule-modal-actions { display: flex; gap: 8px; }
+.schedule-modal-actions .btn { font-size: 13px; padding: 9px 16px; }
+.schedule-modal-title { display: flex; align-items: center; gap: 8px; }
+
+/* ── Hourglass Loader (modal title + cart banner) ── */
+.sched-hourglass-loader {
+--c1: var(--accent-hover); --c2: var(--accent);
+width: 16px; height: 32px;
+border-top: 2px solid var(--c1); border-bottom: 2px solid var(--c1);
+background: linear-gradient(90deg, var(--c1) 1px, var(--c2) 0 3px, var(--c1) 0) 50%/4px 4px no-repeat;
+display: grid; overflow: hidden;
+animation: hg-flip 2s infinite linear; flex-shrink: 0;
+}
+.sched-hourglass-loader::before,
+.sched-hourglass-loader::after {
+content: ""; grid-area: 1/1;
+width: 75%; height: calc(50% - 2px); margin: 0 auto;
+border: 1px solid var(--c1); border-top: 0;
+box-sizing: content-box; border-radius: 0 0 40% 40%;
+-webkit-mask: linear-gradient(#000 0 0) bottom/2px 1px no-repeat, linear-gradient(#000 0 0);
+-webkit-mask-composite: destination-out; mask-composite: exclude;
+background: linear-gradient(var(--d,0deg),var(--c2) 50%,#0000 0) bottom/100% 205%,
+linear-gradient(var(--c2) 0 0) center/0 100%;
+background-repeat: no-repeat;
+animation: inherit; animation-name: hg-sand;
+}
+.sched-hourglass-loader::after {
+transform-origin: 50% calc(100% + 1px); transform: scaleY(-1);
+--s: 2px; --d: 180deg;
+}
+@keyframes hg-flip {
+80% { transform: rotate(0) }
+100% { transform: rotate(0.5turn) }
+}
+@keyframes hg-sand {
+10%,70% { background-size: 100% 205%, var(--s,0) 100% }
+70%,100% { background-position: top, center }
+}
+
+/* ── Layout: Grid Wrap (layout-grid) ── */
+.products-scroll.layout-grid { flex-wrap: wrap; overflow-x: visible; scroll-snap-type: none; padding-bottom: 0;
+justify-content: flex-start; }
+.products-scroll.layout-grid .product-card { scroll-snap-align: none; }
+
+/* ── Layout: Vertical List (layout-vertical) ── */
+.products-scroll.layout-vertical { flex-direction: column; overflow-x: visible; scroll-snap-type: none; gap: 10px;
+padding-bottom: 0; }
+.products-scroll.layout-vertical .product-card { flex: none; width: 100%; min-height: auto; flex-direction: row;
+text-align: left; align-items: stretch; padding: 14px; gap: 14px; border-radius: 14px; scroll-snap-align: none; }
+.products-scroll.layout-vertical .product-icon { width: 80px; height: 80px; min-width: 80px; flex-shrink: 0;
+border-radius: 12px; align-self: flex-start; }
+.products-scroll.layout-vertical .product-card-body { flex: 1; display: flex; flex-direction: column; gap: 3px;
+min-width: 0; }
+.products-scroll.layout-vertical .product-title { height: auto; min-height: auto; -webkit-line-clamp: 1; font-size:
+14px; }
+.products-scroll.layout-vertical .product-brand { font-size: 11px; }
+.products-scroll.layout-vertical .product-meta { margin-top: 2px; }
+.products-scroll.layout-vertical .product-tags-list { -webkit-line-clamp: 1; }
+.products-scroll.layout-vertical .product-card-actions { display: flex; flex-direction: column; align-items: flex-end;
+justify-content: space-between; flex-shrink: 0; gap: 6px; }
+.products-scroll.layout-vertical .product-price { font-size: 17px; }
+.products-scroll.layout-vertical .product-add-btn { width: auto; padding: 7px 16px; margin-top: 0; white-space: nowrap;
+}
+
+/* ── Out Of Stock State ── */
+.product-card.out-of-stock { filter: grayscale(100%); opacity: 0.65; cursor: default; pointer-events: none; }
+.product-card.out-of-stock:hover { transform: none; box-shadow: none; }
+.product-card.out-of-stock .product-add-btn { background: var(--bg-input); color: var(--text-muted); cursor:
+not-allowed; }
+.product-card.out-of-stock .product-schedule-btn { display: none; }
+.product-qty.oos-badge { color: #d32f2f; font-weight: 600; background: rgba(211,47,47,0.08); }
+#fallback-proceed-actions { display: none; margin-top: 20px; flex-shrink: 0; }
+#fallback-proceed-actions .btn-primary { width: 100%; }
+
+/* ── Skeleton Loaders ── */
+.skeleton-pulse {
+animation: skeleton-pulse 1.5s ease-in-out infinite;
+background-color: var(--bg-input);
+border-radius: 8px;
+}
+@keyframes skeleton-pulse {
+0% { opacity: 0.6; }
+50% { opacity: 1; }
+100% { opacity: 0.6; }
+}
+.skeleton-card { flex: 0 0 200px; min-height: 400px; background: var(--bg-card); border: 1px solid
+var(--border-product); border-radius: 16px; padding: 16px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.skeleton-icon { width: 100%; height: 180px; border-radius: 12px; }
+.skeleton-title { height: 16px; width: 80%; margin-top: 10px; margin-bottom: 10px; }
+.skeleton-brand { height: 12px; width: 50%; }
+.skeleton-meta { height: 24px; width: 100%; margin-top: 10px; }
+.skeleton-btn { height: 32px; width: 100%; margin-top: auto; border-radius: 10px; }
+<!--VIEW_CSS_END-->
+
+<!-- ═══════════════════ PRODUCTS VIEW — HTML ═══════════════════ -->
+<div class="card view" id="view-products">
+  <div class="card-label">Apparel List</div>
+  <div class="card-header">
+    <div class="cross-wrapper">
+      <div class="healing-wave"></div>
+      <svg class="cross-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M35 10 h30 v25 h25 v30 h-25 v25 h-30 v-25 h-25 v-30 h25 z" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div class="card-header-title">Select Items</div>
+  </div>
+  <!-- Toolbar: Layout + Sort -->
+  <div class="products-toolbar">
+    <div class="toolbar-group">
+      <span class="toolbar-label">View</span>
+      <button class="toolbar-btn active" id="layout-horizontal" title="Horizontal scroll">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
+      </button>
+      <button class="toolbar-btn" id="layout-grid" title="Grid wrap">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+      </button>
+      <button class="toolbar-btn" id="layout-vertical" title="Vertical list">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="5" rx="1" />
+          <rect x="3" y="10" width="18" height="5" rx="1" />
+          <rect x="3" y="17" width="18" height="5" rx="1" />
+        </svg>
+      </button>
+    </div>
+    <div class="toolbar-group">
+      <span class="toolbar-label">Sort</span>
+      <button class="toolbar-btn" id="sort-price-asc" title="Price: Low to High">&pound; &#x2191;</button>
+      <button class="toolbar-btn" id="sort-price-desc" title="Price: High to Low">&pound; &#x2193;</button>
+    </div>
+  </div>
+  <div class="products-scroll-wrapper">
+    <div class="scroll-arrow left hidden" id="scroll-left">&#x2039;</div>
+    <div class="products-scroll" id="products-list"></div>
+    <div class="scroll-arrow right hidden" id="scroll-right">&#x203A;</div>
+  </div>
+  <div class="action-buttons" id="products-actions" style="display:none">
+    <button class="btn btn-secondary" id="btn-more">More options</button>
+    <button class="btn btn-primary" id="btn-checkout">Checkout</button>
+  </div>
+  <div class="action-buttons" id="fallback-proceed-actions">
+    <button class="btn btn-primary" id="btn-fallback-proceed">Proceed</button>
+  </div>
+</div>
+
+<!-- ── Schedule Modal ── -->
+<div class="schedule-modal-overlay" id="schedule-modal-overlay">
+  <div class="schedule-modal">
+    <div class="schedule-modal-title">
+      <div class="sched-hourglass-loader"></div> Schedule Purchase
+    </div>
+    <div class="schedule-modal-subtitle">Set a target price. We'll automatically buy this item when the price drops to
+      your target.</div>
+    <div class="schedule-modal-product" id="schedule-modal-product"></div>
+    <div class="schedule-modal-current" id="schedule-modal-current"></div>
+    <div class="schedule-input-row">
+      <label>&pound;</label>
+      <input type="number" id="schedule-target-input" placeholder="Target price" min="1" step="0.01">
+    </div>
+    <div class="schedule-modal-actions">
+      <button class="btn btn-secondary" id="schedule-cancel-btn">Cancel</button>
+      <button class="btn btn-primary" id="schedule-confirm-btn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="card view" id="view-skeleton-products">
+  <div class="card-label">Searching...</div>
+  <div class="card-header">
+    <div class="cross-wrapper">
+      <div class="healing-wave"></div>
+      <svg class="cross-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M35 10 h30 v25 h25 v30 h-25 v25 h-30 v-25 h-25 v-30 h25 z" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div class="card-header-title">Finding Apparel</div>
+  </div>
+  <div class="products-scroll-wrapper">
+    <div class="products-scroll">
+      <div class="skeleton-card">
+        <div class="skeleton-icon skeleton-pulse"></div>
+        <div class="skeleton-title skeleton-pulse"></div>
+        <div class="skeleton-brand skeleton-pulse"></div>
+        <div class="skeleton-meta skeleton-pulse"></div>
+        <div class="skeleton-btn skeleton-pulse"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="skeleton-icon skeleton-pulse"></div>
+        <div class="skeleton-title skeleton-pulse"></div>
+        <div class="skeleton-brand skeleton-pulse"></div>
+        <div class="skeleton-meta skeleton-pulse"></div>
+        <div class="skeleton-btn skeleton-pulse"></div>
+      </div>
+      <div class="skeleton-card">
+        <div class="skeleton-icon skeleton-pulse"></div>
+        <div class="skeleton-title skeleton-pulse"></div>
+        <div class="skeleton-brand skeleton-pulse"></div>
+        <div class="skeleton-meta skeleton-pulse"></div>
+        <div class="skeleton-btn skeleton-pulse"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PRODUCTS VIEW — JS ═══════════════════ -->
+<!--VIEW_JS_START-->
+// ── SVG Image Generator ──
+window.getProductImg = function(name, imageUrl) {
+  if (imageUrl) {
+    return '<img src="' + imageUrl + '" data-proxy-src="' + imageUrl + '" style="width:100%;height:100%;object-fit:cover;border-radius:12px;opacity:0;transition:opacity 0.3s;" alt="' + (name||'') + '" onload="this.style.opacity=1" onerror="this.onerror=null; if(window.getProductImg && this.parentElement) this.parentElement.innerHTML=window.getProductImg(\'' + (name||'').replace(/'/g, "\\'") + '\', \'\');">';
+  }
+var lowerName = (name || '').toLowerCase();
+var colors = ['#EF4444', '#F97316', '#F59E0B', '#10B981', '#3B82F6', '#6366F1', '#8B5CF6', '#EC4899'];
+var color = colors[(name || 'A').charCodeAt(0) % colors.length || 0];
+
+var iconPath = '';
+
+if (lowerName.includes('jacket') || lowerName.includes('coat')) {
+iconPath = '<path d="M30 20 L70 20 L80 40 L70 90 L30 90 L20 40 Z" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round" />';
+} else if (lowerName.includes('perfume') || lowerName.includes('fragrance')) {
+iconPath = '<rect x="35" y="40" width="30" height="40" rx="5" fill="none" stroke="'+color+'" stroke-width="4" /><path d="M45 20 h10 v20 h-10 z" fill="none" stroke="'+color+'" stroke-width="4" /><circle cx="50" cy="15" r="5" fill="'+color+'" />';
+} else if (lowerName.includes('pant') || lowerName.includes('jeans') || lowerName.includes('trouser')) {
+iconPath = '<path d="M30 20 L70 20 L75 90 L55 90 L50 40 L45 90 L25 90 Z" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round" />';
+} else if (lowerName.includes('shirt') || lowerName.includes('t-shirt') || lowerName.includes('tee')) {
+iconPath = '<path d="M30 20 L70 20 L85 45 L70 50 L70 90 L30 90 L30 50 L15 45 Z" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round" />';
+} else if (lowerName.includes('shoe') || lowerName.includes('sneaker') || lowerName.includes('boot')) {
+iconPath = '<path d="M20 70 L40 50 L70 50 C80 50 85 60 85 70 L85 80 L20 80 Z" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round" />';
+} else if (lowerName.includes('dress') || lowerName.includes('gown')) {
+iconPath = '<path d="M35 20 L65 20 L70 45 L85 90 L15 90 L30 45 Z" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round" />';
+} else if (lowerName.includes('hat') || lowerName.includes('cap')) {
+iconPath = '<path d="M25 60 C25 30 75 30 75 60 L85 60 L85 70 L15 70 L15 60 Z" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round" />';
+} else {
+var letter = (name || 'A').charAt(0).toUpperCase();
+iconPath = '<text x="50" y="50" font-family="sans-serif" font-size="40" font-weight="bold" fill="'+color+'" text-anchor="middle" dominant-baseline="central">' + letter + '</text>';
+}
+
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" style="width:100%;height:100%;border-radius:12px;background:'+color+'20">' + iconPath + '</svg>';
+};
+var getProductImg = window.getProductImg;
+
+// Automatically fetch and convert proxied images to base64 for client caching
+window.imageCache = window.imageCache || {};
+window.imagePromises = window.imagePromises || {};
+
+var imageObserver = new MutationObserver(function(mutations) {
+    var newImgs = document.querySelectorAll('img[data-proxy-src]:not([data-loading])');
+    if (newImgs.length > 0) {
+        newImgs.forEach(function(img) {
+            img.setAttribute('data-loading', 'true');
+            var url = img.getAttribute('data-proxy-src');
+            
+            if (window.imageCache[url]) {
+                img.src = window.imageCache[url];
+                img.style.opacity = '1';
+                return;
+            }
+            
+            if (!window.imagePromises[url]) {
+                window.imagePromises[url] = fetch(url)
+                    .then(function(r) { return r.ok ? r.blob() : null; })
+                    .then(function(blob) {
+                        return new Promise(function(resolve) {
+                            if (blob) {
+                                var reader = new FileReader();
+                                reader.onloadend = function() { resolve(reader.result); };
+                                reader.readAsDataURL(blob);
+                            } else {
+                                resolve(null);
+                            }
+                        });
+                    })
+                    .then(function(dataUrl) {
+                        if (dataUrl) window.imageCache[url] = dataUrl;
+                        return dataUrl;
+                    })
+                    .catch(function(err) {
+                        return null;
+                    });
+            }
+            
+            window.imagePromises[url].then(function(dataUrl) {
+                if (dataUrl) {
+                    document.querySelectorAll('img[data-proxy-src="' + url + '"]').forEach(function(el) {
+                        el.src = dataUrl;
+                        el.style.opacity = '1';
+                    });
+                } else {
+                    document.querySelectorAll('img[data-proxy-src="' + url + '"]').forEach(function(el) {
+                        if (!el.src || el.src === '') el.src = url;
+                        el.style.opacity = '1';
+                    });
+                }
+            }).catch(function(e){ 
+                console.error('Image proxy fetch error:', e);
+                document.querySelectorAll('img[data-proxy-src="' + url + '"]').forEach(function(el) {
+                    if (!el.src || el.src === '') el.src = url;
+                    el.style.opacity = '1';
+                });
+            });
+        });
+    }
+});
+imageObserver.observe(document.body, { childList: true, subtree: true });
+
+// ── Layout & Sort State ──
+var currentLayout = 'horizontal';
+var currentSort = null;
+
+function setActiveLayoutBtn(layoutId) {
+['layout-horizontal', 'layout-grid', 'layout-vertical'].forEach(function(id) {
+var el = document.getElementById(id);
+if (el) el.classList.toggle('active', id === 'layout-' + layoutId);
+});
+}
+function setActiveSortBtn(sortId) {
+['sort-price-asc', 'sort-price-desc'].forEach(function(id) {
+var el = document.getElementById(id);
+if (el) el.classList.toggle('active', id === sortId);
+});
+}
+
+function applyLayout(layoutName) {
+currentLayout = layoutName;
+var el = document.getElementById('products-list');
+el.classList.remove('layout-grid', 'layout-vertical');
+if (layoutName === 'grid') el.classList.add('layout-grid');
+else if (layoutName === 'vertical') el.classList.add('layout-vertical');
+setActiveLayoutBtn(layoutName);
+var leftArr = document.getElementById('scroll-left');
+var rightArr = document.getElementById('scroll-right');
+if (layoutName !== 'horizontal') {
+if (leftArr) leftArr.classList.add('hidden');
+if (rightArr) rightArr.classList.add('hidden');
+}
+}
+
+function sortProducts(products, direction) {
+if (!direction) return products;
+var sorted = products.slice();
+sorted.sort(function(a, b) {
+var pa = a.final_price || a.price || 0;
+var pb = b.final_price || b.price || 0;
+return direction === 'asc' ? pa - pb : pb - pa;
+});
+return sorted;
+}
+
+// ── Layout button handlers ──
+document.getElementById('layout-horizontal').onclick = function() { applyLayout('horizontal');
+renderProducts(lastProducts); };
+document.getElementById('layout-grid').onclick = function() { applyLayout('grid'); renderProducts(lastProducts); };
+document.getElementById('layout-vertical').onclick = function() { applyLayout('vertical'); renderProducts(lastProducts);
+};
+
+// ── Sort button handlers ──
+document.getElementById('sort-price-asc').onclick = function() {
+currentSort = currentSort === 'asc' ? null : 'asc';
+setActiveSortBtn(currentSort === 'asc' ? 'sort-price-asc' : null);
+renderProducts(lastProducts);
+};
+document.getElementById('sort-price-desc').onclick = function() {
+currentSort = currentSort === 'desc' ? null : 'desc';
+setActiveSortBtn(currentSort === 'desc' ? 'sort-price-desc' : null);
+renderProducts(lastProducts);
+};
+
+// ── Build Tags HTML ──
+function buildTagsHtml(tags) {
+if (!tags || !tags.length) return '';
+var list = tags.slice(0, 4).join(' · ');
+return '<div class="product-tags-section">' +
+  '<div class="product-tags-label">Style Details</div>' +
+  '<div class="product-tags-list">' + list + '</div>' +
+  '</div>';
+}
+
+// ── Render Products ──
+function renderProducts(products) {
+  var c = document.getElementById('products-list');
+  if (!products.length) {
+    c.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:20px;">No products found.</p>';
+    return;
+  }
+
+  // Determine if ALL products are out-of-stock (fallback mode)
+  var allOutOfStock = products.every(function(p) { return p.in_stock === false; });
+
+  var displayProducts = sortProducts(products, currentSort);
+
+  var isVertical = (currentLayout === 'vertical');
+
+  c.innerHTML = displayProducts.map(function(p, i) {
+    var fp = p.final_price || p.price || 0;
+    var sku = p.sku_id || String(i);
+    var isOOS = p.in_stock === false;
+    var inventory = isOOS ? 0 : (p.qty !== undefined ? p.qty : 99);
+    var selQty = selected.get(sku) || 0;
+    var isSel = !isOOS && selQty > 0;
+    if (p.selected && !isOOS && selQty === 0) { selected.set(sku, 1); selQty = 1; isSel = true; }
+    var name = p.sku_name || p.name || 'Unknown';
+    var imageUrl = p.image_url ? ('<!-- INJECT_BASE_URL_HERE -->/proxy-image?url=' + encodeURIComponent(p.image_url)) : '';
+    var brandHtml = p.brand ? '<div class="product-brand">' + p.brand + '</div>' : '';
+    
+    var metaDetails = '';
+    if (p.category) metaDetails += '<span style="font-size:11px; color:var(--text-secondary); margin-right:6px; background:var(--bg-tag); padding:2px 6px; border-radius:4px;">' + p.category + (p.subcategory ? ' / ' + p.subcategory : '') + '</span>';
+    if (p.color) metaDetails += '<span style="font-size:11px; color:var(--text-secondary); margin-right:6px; background:var(--bg-tag); padding:2px 6px; border-radius:4px;">' + p.color + '</span>';
+    if (metaDetails) metaDetails = '<div style="margin-bottom: 6px; display:flex; flex-wrap:wrap; gap:4px;">' + metaDetails + '</div>';
+
+    
+    // Green/Red Flag logic
+    var qtyLabel = isOOS ? '<span class="product-qty oos-badge" style="background:var(--tag-warn-bg);color:var(--tag-warn-text)">Out Of Stock</span>' : '<span class="product-qty" style="background:var(--tag-green-bg);color:var(--tag-green-text)">In Stock</span>';
+    
+    var priceHtml = '<div class="product-price">\u00A3' + fp + '</div>';
+    var tagsHtml = buildTagsHtml(p.tags);
+    var oosClass = isOOS ? ' out-of-stock' : '';
+
+    // Build action row: either "Add to Cart" button or qty control
+    var actionHtml;
+    if (isOOS) {
+      actionHtml = '<button class="product-add-btn" disabled>Unavailable</button>';
+    } else if (isSel) {
+      var atMax = selQty >= inventory;
+      actionHtml = '<div class="qty-control">' +
+        '<button class="qty-btn qty-minus" data-sku="' + sku + '">−</button>' +
+        '<span class="qty-value" data-sku="' + sku + '">' + selQty + '</span>' +
+        '<button class="qty-btn qty-plus" data-sku="' + sku + '" data-max="' + inventory + '"' + (atMax ? ' disabled' : '') + '>+</button>' +
+        '</div>';
+    } else {
+      actionHtml = '<button class="product-add-btn">Add to Cart</button>';
+    }
+    
+    if (isVertical) {
+      return '<div class="product-card' + oosClass + (isSel ? ' selected' : '') + '" data-sku="' + sku + '" data-oos="' + (isOOS ? '1' : '0') + '" data-inventory="' + inventory + '">' +
+        '<div class="product-icon">' + getProductImg(name, imageUrl) + '</div>' +
+        '<div class="product-card-body">' +
+          '<div class="product-title">' + name + '</div>' + brandHtml + metaDetails +
+          '<div class="product-meta">' + qtyLabel + '</div>' + tagsHtml +
+        '</div>' +
+        '<div class="product-card-actions">' +
+          priceHtml +
+          '<div class="product-actions-row">' + actionHtml +
+            '<button class="product-schedule-btn" data-sku="' + sku + '" data-name="' + name + '" data-price="' + fp + '" title="Schedule purchase"><div class="sched-clock-loader"></div></button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }
+    // Horizontal / Grid card
+    return '<div class="product-card' + oosClass + (isSel ? ' selected' : '') + '" data-sku="' + sku + '" data-oos="' + (isOOS ? '1' : '0') + '" data-inventory="' + inventory + '">' +
+      '<div class="product-icon">' + getProductImg(name, imageUrl) + '</div>' +
+      '<div class="product-title">' + name + '</div>' + brandHtml + metaDetails +
+      '<div class="product-meta">' + qtyLabel + priceHtml + '</div>' + tagsHtml +
+      '<div class="product-actions-row">' + actionHtml +
+        '<button class="product-schedule-btn" data-sku="' + sku + '" data-name="' + name + '" data-price="' + fp + '" title="Schedule purchase"><div class="sched-clock-loader"></div></button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  
+  // Apply current layout class
+  c.classList.remove('layout-grid', 'layout-vertical');
+  if (currentLayout === 'grid') c.classList.add('layout-grid');
+  else if (currentLayout === 'vertical') c.classList.add('layout-vertical');
+  
+  // Scroll arrows (only for horizontal)
+  var scrollEl = c;
+  var leftArr = document.getElementById('scroll-left');
+  var rightArr = document.getElementById('scroll-right');
+  function updateArrows() {
+    if (!leftArr || !rightArr) return;
+    if (currentLayout !== 'horizontal') {
+      leftArr.classList.add('hidden');
+      rightArr.classList.add('hidden');
+      return;
+    }
+    leftArr.classList.toggle('hidden', scrollEl.scrollLeft <= 4);
+    rightArr.classList.toggle('hidden', scrollEl.scrollLeft + scrollEl.clientWidth >= scrollEl.scrollWidth - 4);
+  }
+  scrollEl.addEventListener('scroll', updateArrows);
+  setTimeout(updateArrows, 50);
+  if (leftArr) leftArr.onclick = function() { scrollEl.scrollBy({ left: -220, behavior: 'smooth' }); };
+  if (rightArr) rightArr.onclick = function() { scrollEl.scrollBy({ left: 220, behavior: 'smooth' }); };
+
+  // Only attach interactive handlers to in-stock cards
+  c.querySelectorAll('.product-card').forEach(function(item) {
+    if (item.dataset.oos === '1') return; // Skip out-of-stock cards
+
+    var sku = item.dataset.sku;
+    var inventory = parseInt(item.dataset.inventory) || 0;
+
+    // ── "Add to Cart" button (shown when qty=0) ──
+    var addBtn = item.querySelector('.product-add-btn');
+    if (addBtn) {
+      addBtn.onclick = function(e) {
+        selected.set(sku, 1);
+        renderProducts(lastProducts); // Re-render to show qty control
+      };
+    }
+
+    // ── Qty control buttons (shown when qty>0) ──
+    var minusBtn = item.querySelector('.qty-minus');
+    var plusBtn = item.querySelector('.qty-plus');
+    if (minusBtn) {
+      minusBtn.onclick = function(e) {
+        var cur = selected.get(sku) || 0;
+        if (cur <= 1) { selected.delete(sku); } else { selected.set(sku, cur - 1); }
+        renderProducts(lastProducts);
+      };
+    }
+    if (plusBtn) {
+      plusBtn.onclick = function(e) {
+        var cur = selected.get(sku) || 0;
+        if (cur < inventory) { selected.set(sku, cur + 1); renderProducts(lastProducts); }
+      };
+    }
+    
+    // ── Card click -> product detail modal ──
+    item.onclick = function(e) {
+      // Don't open modal if clicking on action buttons
+      if (e.target.closest('.product-actions-row') || e.target.closest('.qty-control')) return;
+      var productName = item.querySelector('.product-title').textContent;
+      window.openProductModal(productName, sku);
+    };
+    
+    // ── Schedule button handler ──
+    var schedBtn = item.querySelector('.product-schedule-btn');
+    if (schedBtn) {
+      schedBtn.onclick = function(e) {
+        openScheduleModal(schedBtn.dataset.sku, schedBtn.dataset.name, parseFloat(schedBtn.dataset.price));
+      };
+    }
+  });
+  
+  // Toggle action button visibility based on fallback state
+  if (allOutOfStock) {
+    document.getElementById('products-actions').style.display = 'none';
+    document.getElementById('fallback-proceed-actions').style.display = 'flex';
+  } else {
+    document.getElementById('fallback-proceed-actions').style.display = 'none';
+    document.getElementById('products-actions').style.display = selected.size > 0 ? 'flex' : 'none';
+  }
+
+  // ── Helper: Build selected_sku_ids string with quantities ──
+  window._buildSelectedIds = function() {
+    var parts = [];
+    selected.forEach(function(qty, sku) { parts.push(sku + ':' + qty); });
+    return parts.join(',');
+  };
+}
+
+// ── Product Button Handlers ──
+document.getElementById('btn-more').onclick = function() {
+  var ids = window._buildSelectedIds();
+  if (!ids) return;
+  isProcessing = true;
+  showLoading('Finding more options...', 'skeleton-products');
+  window.openai.callTool('give_more_options', { selected_sku_ids: ids })
+  .then(function(res) { tryRenderFromResult(res); })
+  .catch(function(err) { console.error('More options error:', err); document.getElementById('loading-msg').textContent = 'Still processing...'; })
+  .finally(function() { setTimeout(function() { isProcessing = false; }, 1000); });
+};
+
+document.getElementById('btn-checkout').onclick = function() {
+  var ids = window._buildSelectedIds();
+  if (!ids) return;
+  currentRequestId++;
+  var requestId = currentRequestId;
+  isProcessing = true;
+  showLoading('Preparing cart...', 'skeleton-cart');
+  window.openai.callTool('checkout_cart', { selected_sku_ids: ids })
+  .then(function(res) {
+    if (requestId !== currentRequestId) { console.log("Stale response ignored"); return; }
+    tryRenderFromResult(res);
+  })
+  .catch(function(err) { console.error('Checkout error:', err); document.getElementById('loading-msg').textContent = 'Still processing...'; })
+  .finally(function() { setTimeout(function() { isProcessing = false; }, 1000); });
+};
+
+// ── Fallback Proceed Button ──
+document.getElementById('btn-fallback-proceed').onclick = function() {
+  showView('fallback');
+};
+
+document.getElementById('btn-back-cart').onclick = function() {
+  if (lastProducts.length) renderProducts(lastProducts);
+  showView('products');
+};
+
+// ── Schedule Modal Logic ──
+var _scheduleSku = null;
+
+function openScheduleModal(sku, name, currentPrice) {
+  _scheduleSku = sku;
+  document.getElementById('schedule-modal-product').textContent = name;
+  document.getElementById('schedule-modal-current').textContent = 'Current price: \u00A3' + currentPrice.toFixed(2);
+  document.getElementById('schedule-target-input').value = '';
+  document.getElementById('schedule-target-input').max = currentPrice;
+  document.getElementById('schedule-modal-overlay').classList.add('active');
+  setTimeout(function() { document.getElementById('schedule-target-input').focus(); }, 100);
+}
+
+document.getElementById('schedule-cancel-btn').onclick = function() {
+  document.getElementById('schedule-modal-overlay').classList.remove('active');
+  _scheduleSku = null;
+};
+
+document.getElementById('schedule-modal-overlay').onclick = function(e) {
+  if (e.target === this) {
+    this.classList.remove('active');
+    _scheduleSku = null;
+  }
+};
+
+document.getElementById('schedule-confirm-btn').onclick = function() {
+  var targetVal = parseFloat(document.getElementById('schedule-target-input').value);
+  if (!targetVal || targetVal <= 0 || !_scheduleSku) {
+    document.getElementById('schedule-target-input').style.borderColor = 'red';
+    return;
+  }
+  document.getElementById('schedule-modal-overlay').classList.remove('active');
+  // Mark the schedule button as active
+  var schedBtns = document.querySelectorAll('.product-schedule-btn[data-sku="' + _scheduleSku + '"]');
+  schedBtns.forEach(function(b) { b.classList.add('scheduled'); });
+  isProcessing = true;
+  currentRequestId++;
+  var requestId = currentRequestId;
+  showLoading('Setting up scheduled purchase...', 'skeleton-cart');
+  window.openai.callTool('schedule_purchase', { selected_sku_ids: _scheduleSku, target_value: String(targetVal) })
+  .then(function(res) {
+    if (requestId !== currentRequestId) return;
+    tryRenderFromResult(res);
+  })
+  .catch(function(err) {
+    console.error('Schedule error:', err);
+    document.getElementById('loading-msg').textContent = 'Still processing...';
+  })
+  .finally(function() {
+    setTimeout(function() { isProcessing = false; }, 1000);
+    _scheduleSku = null;
+  });
+};
+<!--VIEW_JS_END-->
+

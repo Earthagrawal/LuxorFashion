@@ -1,0 +1,252 @@
+<!-- ═══════════════════ PAYMENT VIEW — CSS ═══════════════════ -->
+<!--VIEW_CSS_START-->
+/* ── Payment View ── */
+.payment-summary-card {
+  background: var(--bg-sku-card);
+  border: 1px solid var(--border-card);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 16px;
+  width: 100%;
+  max-width: 380px;
+}
+.payment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: var(--text-icon);
+  margin-bottom: 8px;
+}
+.payment-row.total {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-card);
+}
+.payment-order-badge {
+  font-size: 11px;
+  font-family: monospace;
+  background: var(--bg-tag);
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--text-muted);
+}
+.payment-lock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 12px;
+}
+.payment-lock svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--text-muted);
+  fill: none;
+  stroke-width: 2;
+}
+.payment-content-centered {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+<!--VIEW_CSS_END-->
+
+<!-- ═══════════════════ PAYMENT LINK VIEW — HTML ═══════════════════ -->
+<div class="card view" id="view-payment-link">
+  <div class="payment-content-centered">
+    <svg class="razorpay-svg-container" viewBox="0 0 600 200">
+      <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" class="razorpay-writing-text">
+        Razorpay
+      </text>
+    </svg>
+    <div class="payment-warning-banner" id="payment-warning-banner" style="display: none;">
+      ⚠️ Pay before verification to confirm!
+    </div>
+    
+    <div class="payment-summary-card">
+      <div class="payment-row">
+        <span>Order Reference</span>
+        <span class="payment-order-badge" id="payment-order-id-label">order_pending</span>
+      </div>
+      <div class="payment-row">
+        <span>Payment Method</span>
+        <span>Razorpay Standard Checkout</span>
+      </div>
+      <div class="payment-row total">
+        <span>Total Due</span>
+        <span id="payment-amount-label">£0.00</span>
+      </div>
+    </div>
+
+    <p class="receipt-text" style="max-width: 360px; margin-bottom: 16px;">
+      Complete your transaction securely within this interface. An overlay will open to authorize your card.
+    </p>
+
+    <div class="action-buttons" style="flex-direction: column; gap: 8px; width: 100%; max-width: 380px;">
+      <button class="btn btn-primary full" id="btn-pay-razorpay" style="padding: 12px; font-weight: 600;">
+        Pay with Razorpay
+      </button>
+      <button class="btn btn-secondary full" id="btn-simulate-pay" style="font-size: 13px;">
+        ⚡ Simulate Test Payment
+      </button>
+    </div>
+
+    <div class="payment-lock">
+      <svg viewBox="0 0 24 24">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+      Secured by Razorpay • 256-Bit SSL Encryption
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ PAYMENT VIEW — JS ═══════════════════ -->
+<!--VIEW_JS_START-->
+// ── Payment View Data Updater ──
+function updatePaymentView(data) {
+  if (!data) return;
+  var orderEl = document.getElementById('payment-order-id-label');
+  if (orderEl && data.order_id) {
+    orderEl.textContent = data.order_id;
+  }
+  var amtEl = document.getElementById('payment-amount-label');
+  if (amtEl) {
+    var amt = data.amount || (data.amount_pence ? (data.amount_pence / 100).toFixed(2) : '0.00');
+    var currSym = (data.currency === 'GBP' || !data.currency) ? '£' : data.currency + ' ';
+    amtEl.textContent = currSym + (typeof amt === 'number' ? amt.toFixed(2) : amt);
+  }
+}
+
+// ── Inline Razorpay Standard Checkout Launcher ──
+function launchRazorpayCheckout() {
+  var orderId = currentOrderId;
+  var orderEl = document.getElementById('payment-order-id-label');
+  if ((!orderId || orderId === 'order_pending') && orderEl && orderEl.textContent && orderEl.textContent !== 'order_pending') {
+    orderId = orderEl.textContent.trim();
+  }
+  var keyId = currentKeyId || "rzp_test_SuP40hTLsN8Pmh";
+  var amtPence = currentAmountPence || (currentAmount ? Math.round(currentAmount * 100) : 5000);
+  var curr = "GBP";
+
+  console.log("[PAYMENT] Initializing Razorpay Checkout:", {
+    order_id: orderId,
+    key: keyId,
+    amount_pence: amtPence,
+    currency: curr,
+    hasRazorpay: typeof Razorpay !== 'undefined'
+  });
+
+  if (typeof Razorpay !== 'undefined') {
+    var options = {
+      "key": keyId,
+      "amount": amtPence,
+      "currency": curr,
+      "name": "Luxor Fashion",
+      "description": "Luxury Apparel Purchase",
+      "notes": {
+        "mandate_id": currentMandateId,
+        "currency": "GBP"
+      },
+      "handler": function (response) {
+        console.log("[PAYMENT] Razorpay standard checkout success callback:", response);
+        isProcessing = true;
+        showLoading('Verifying payment signature...');
+        window.openai.callTool('verify_payment', {
+          mandate_id: currentMandateId,
+          razorpay_payment_id: response.razorpay_payment_id,
+          razorpay_order_id: response.razorpay_order_id,
+          razorpay_signature: response.razorpay_signature
+        })
+        .then(function(res) {
+          tryRenderFromResult(res);
+        })
+        .catch(function(err) {
+          console.error("[PAYMENT] Verify error:", err);
+          isProcessing = false;
+          showView('payment-link');
+        });
+      },
+      "prefill": {
+        "name": (window.userData && window.userData.name) || "Customer",
+        "email": (window.userData && window.userData.email) || "customer@example.com",
+        "contact": "9999999999"
+      },
+      "theme": {
+        "color": "#7C83C3"
+      },
+      "modal": {
+        "ondismiss": function() {
+          console.log("[PAYMENT] Checkout modal closed by user");
+          isProcessing = false;
+        }
+      }
+    };
+
+    // Only attach order_id if it's a real order ID (starts with order_ and not a mock/pending placeholder)
+    if (orderId && orderId.startsWith('order_') && !orderId.startsWith('order_mock_') && orderId !== 'order_pending') {
+      options.order_id = orderId;
+    }
+
+    try {
+      var rzp = new Razorpay(options);
+      rzp.on('payment.failed', function(resp) {
+        console.error("[PAYMENT] Payment failed:", resp.error);
+        var warningBanner = document.getElementById('payment-warning-banner');
+        if (warningBanner) {
+          warningBanner.textContent = '❌ ' + (resp.error.description || resp.error.reason || 'Payment failed');
+          warningBanner.style.display = 'block';
+        }
+      });
+      rzp.open();
+    } catch (e) {
+      console.error("[PAYMENT] Failed to open inline Razorpay modal:", e);
+      simulateDirectPayment();
+    }
+  } else {
+    console.warn("[PAYMENT] Razorpay SDK not available, triggering test simulation");
+    simulateDirectPayment();
+  }
+}
+
+// ── Direct Simulation Fallback ──
+function simulateDirectPayment() {
+  if (!currentMandateId) return;
+  isProcessing = true;
+  showLoading('Authorizing test payment...');
+  var mockPayId = 'pay_test_' + Math.random().toString(36).substring(2, 12);
+  window.openai.callTool('verify_payment', {
+    mandate_id: currentMandateId,
+    razorpay_payment_id: mockPayId,
+    razorpay_order_id: currentOrderId || 'order_sim_test'
+  })
+  .then(function(res) {
+    tryRenderFromResult(res);
+  })
+  .catch(function(err) {
+    console.error("[PAYMENT] Simulation error:", err);
+    isProcessing = false;
+    showView('payment-link');
+  });
+}
+
+// ── Event Handlers ──
+document.getElementById('btn-pay-razorpay').onclick = function(e) {
+  e.preventDefault();
+  launchRazorpayCheckout();
+};
+
+document.getElementById('btn-simulate-pay').onclick = function(e) {
+  e.preventDefault();
+  simulateDirectPayment();
+};
+<!--VIEW_JS_END-->

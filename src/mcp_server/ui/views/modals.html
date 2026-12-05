@@ -1,0 +1,268 @@
+<!-- ═══════════════════ MODALS — CSS ═══════════════════ -->
+<!--VIEW_CSS_START-->
+  /* ── Product Details Modal ── */
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--overlay-bg); backdrop-filter: blur(6px); z-index: 500; justify-content: center; align-items: flex-start; padding-top: 40px; }
+  .modal-overlay.active { display: flex; }
+  .modal-container { background: var(--bg-modal); border-radius: 20px; width: 100%; max-width: 480px; max-height: 65vh; overflow-y: auto; overflow-x: hidden; box-shadow: 0 10px 40px var(--shadow-modal); animation: modalSlideDown 0.3s ease; position: relative; }
+  @keyframes modalSlideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header { position: sticky; top: 0; background: var(--bg-modal); border-bottom: 1px solid var(--border-light); padding: 18px 20px; z-index: 10; display: flex; align-items: center; justify-content: space-between; }
+  .modal-header-title { font-size: 16px; font-weight: 600; color: var(--text-main); flex: 1; margin-right: 12px; }
+  .modal-close-btn { background: var(--bg-input); border: none; color: var(--text-icon); width: 30px; height: 30px; border-radius: 50%; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; flex-shrink: 0; }
+  .modal-close-btn:hover { background: var(--bg-input-hover); }
+  .modal-body { padding: 16px 20px 20px; }
+  .modal-footer { position: sticky; bottom: 0; background: var(--bg-modal); border-top: 1px solid var(--border-light); padding: 12px 20px; z-index: 10; border-radius: 0 0 20px 20px; display: flex; align-items: center; justify-content: center; width: 100%; box-shadow: 0 -4px 12px rgba(0,0,0,0.03); }
+  .modal-section { margin-bottom: 18px; }
+  .modal-section-title { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .modal-tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .modal-tag { background: var(--bg-tag); color: var(--text-secondary); font-size: 12px; font-weight: 500; padding: 5px 10px; border-radius: 8px; }
+  .modal-tag.warn { background: var(--tag-warn-bg); color: var(--tag-warn-text); }
+  .modal-tag.info { background: var(--tag-info-bg); color: var(--tag-info-text); }
+  .modal-tag.green { background: var(--tag-green-bg); color: var(--tag-green-text); }
+  .modal-sku-card { background: var(--bg-sku-card); border: 1px solid var(--border-light); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .modal-sku-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-secondary); }
+  .modal-sku-row .label { color: var(--text-muted); }
+  .modal-faq { background: var(--bg-sku-card); border: 1px solid var(--border-light); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .modal-faq-q { font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 4px; }
+  .modal-faq-a { font-size: 12px; color: var(--text-icon-cart); line-height: 1.5; }
+  .modal-spinner { width: 28px; height: 28px; border: 2.5px solid var(--spinner-track); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 32px auto; }
+  .modal-empty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 16px; }
+
+  /* ── Thread Loading Animation ── */
+  .loader-container { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 0; }
+  .thread-svg { width: 280px; height: 100px; }
+  .thread-text { font-family: cursive; font-size: 5.5rem; fill: transparent; stroke: var(--accent); stroke-width: 2.5px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: draw-and-undraw 3.5s ease-in-out infinite; }
+  @keyframes draw-and-undraw { 0% { stroke-dashoffset: 1000; } 35% { stroke-dashoffset: 0; } 65% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1000; } }
+<!--VIEW_CSS_END-->
+
+<!-- ═══════════════════ PRODUCT DETAILS MODAL — HTML ═══════════════════ -->
+<div class="modal-overlay" id="product-modal-overlay">
+  <div class="modal-container">
+    <div class="modal-header">
+      <div class="modal-header-title" id="modal-product-name">Product Details</div>
+      <button class="modal-close-btn" id="modal-close-btn">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="modal-spinner"></div>
+    </div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ SECURITY ALERT VIEW — HTML ═══════════════════ -->
+<div class="card view" id="view-security-error">
+  <div class="card-label" style="color: var(--security-text);">Security Alert</div>
+  <div class="card-header">
+    <div class="card-header-icon">&#x26A0;&#xFE0F;</div>
+    <div class="card-header-title" style="color: var(--security-text);">Data Integrity Compromised</div>
+  </div>
+  <div class="divider"></div>
+  <p class="receipt-text" id="security-error-msg" style="color: var(--text-secondary); margin-bottom: 24px;">
+    We detected that the mandate has been tampered with. To protect your security, this transaction has been halted.
+  </p>
+  <div class="action-buttons">
+    <button class="btn btn-secondary full" onclick="showView('products')">Go back to Products</button>
+    <button class="btn btn-secondary full" onclick="showView('cart')">Go back to Cart</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ LOADING VIEW — HTML ═══════════════════ -->
+<div class="card view view-centered" id="view-loading">
+  <div class="loader-container">
+    <svg viewBox="0 0 280 100" class="thread-svg">
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" class="thread-text">LUXOR</text>
+    </svg>
+  </div>
+  <div class="loading-text" id="loading-msg">Processing...</div>
+</div>
+
+<!-- ═══════════════════ MODALS — JS ═══════════════════ -->
+<!--VIEW_JS_START-->
+  // ── Product Details Modal ──
+  var modalOverlay = document.getElementById('product-modal-overlay');
+  var modalBody = document.getElementById('modal-body');
+  var modalProductName = document.getElementById('modal-product-name');
+
+  document.getElementById('modal-close-btn').onclick = function() {
+    modalOverlay.classList.remove('active');
+  };
+  modalOverlay.onclick = function(e) {
+    if (e.target === modalOverlay) modalOverlay.classList.remove('active');
+  };
+
+  var currentModalSku = null;
+  var currentModalName = null;
+  var currentModalPrice = 0;
+  var currentModalInventory = 99;
+
+  window.updateModalFooter = function() {
+    var footer = document.getElementById('modal-footer');
+    if (!footer || !currentModalSku) return;
+
+    var selQty = typeof selected !== 'undefined' ? (selected.get(currentModalSku) || 0) : 0;
+    var isSel = selQty > 0;
+    var atMax = selQty >= currentModalInventory;
+
+    var actionHtml = '';
+    if (currentModalInventory <= 0) {
+      actionHtml = '<button class="product-add-btn" disabled style="flex: 1; padding: 12px 0;">Unavailable</button>';
+    } else if (isSel) {
+      actionHtml = '<div class="qty-control" style="flex: 1; border-color: var(--accent);">' +
+        '<button class="qty-btn qty-minus" onclick="modalQtyChange(-1)">−</button>' +
+        '<span class="qty-value">' + selQty + '</span>' +
+        '<button class="qty-btn qty-plus" onclick="modalQtyChange(1)"' + (atMax ? ' disabled' : '') + '>+</button>' +
+        '</div>';
+    } else {
+      actionHtml = '<button class="product-add-btn" style="background: var(--accent); color: #fff; flex: 1; padding: 12px 0;" onclick="modalQtyChange(1)">Add to Cart</button>';
+    }
+
+    var schedBtn = '<button class="product-schedule-btn" style="margin-left: 8px; flex-shrink: 0; width: 44px;" onclick="if(typeof openScheduleModal !== \'undefined\') openScheduleModal(\'' + currentModalSku + '\', \'' + currentModalName + '\', ' + currentModalPrice + ')" title="Schedule purchase"><div class="sched-clock-loader"></div></button>';
+
+    footer.innerHTML = '<div style="display: flex; width: 100%; max-width: 250px;">' + actionHtml + schedBtn + '</div>';
+    footer.style.display = 'flex';
+  };
+
+  window.modalQtyChange = function(delta) {
+    if (!currentModalSku || typeof selected === 'undefined') return;
+    var cur = selected.get(currentModalSku) || 0;
+    var next = cur + delta;
+    if (next <= 0) {
+      selected.delete(currentModalSku);
+    } else if (next <= currentModalInventory) {
+      selected.set(currentModalSku, next);
+    }
+    if (typeof renderProducts === 'function' && typeof lastProducts !== 'undefined') {
+      renderProducts(lastProducts);
+    }
+    window.updateModalFooter();
+  };
+
+  window.openProductModal = function(productName, sku) {
+    currentModalSku = sku;
+    currentModalName = productName;
+    currentModalPrice = 0;
+    currentModalInventory = 99;
+    if (typeof lastProducts !== 'undefined') {
+      var p = lastProducts.find(function(x) { return (x.sku_id || String(lastProducts.indexOf(x))) === String(sku); });
+      if (p) {
+        if (p.in_stock === false) currentModalInventory = 0;
+        else currentModalInventory = p.qty !== undefined ? p.qty : 99;
+        currentModalPrice = p.final_price || p.price || 0;
+      }
+    }
+
+    modalProductName.textContent = productName;
+    modalBody.innerHTML = '<div class="modal-spinner"></div>';
+    var footer = document.getElementById('modal-footer');
+    if (footer) footer.style.display = 'none';
+    modalOverlay.classList.add('active');
+
+    window.openai.callTool('get_product_details', { product_name: productName })
+      .then(function(res) {
+        var data = parseResultData(res);
+        if (data && data.details) {
+          renderModalContent(data.details, sku);
+          window.updateModalFooter();
+        } else if (data && data.error) {
+          modalBody.innerHTML = '<div class="modal-empty">' + data.error + '</div>';
+        } else {
+          modalBody.innerHTML = '<div class="modal-empty">No details available.</div>';
+        }
+      })
+      .catch(function(err) {
+        console.error('Product details error:', err);
+        modalBody.innerHTML = '<div class="modal-empty">Failed to load details.</div>';
+      });
+  };
+
+  function renderModalContent(d, sku) {
+    var product = d.product || {};
+    var pName = product.name || 'Unknown Product';
+    var pCat = product.category || 'Fashion Article';
+    var pPrice = product.price || 1999.0;
+
+    var html = '<div style="display: flex; gap: 24px; flex-wrap: wrap;">';
+    
+    // Left side (Image)
+    var imgHtml = '';
+    var imageUrl = product.image_url ? ('<!-- INJECT_BASE_URL_HERE -->/proxy-image?url=' + encodeURIComponent(product.image_url)) : "";
+    if (imageUrl) {
+        imgHtml = '<img src="' + imageUrl + '" data-proxy-src="' + imageUrl + '" style="width:100%;height:100%;object-fit:cover;border-radius:16px;opacity:0;transition:opacity 0.3s;" alt="' + (pName||'') + '" onload="this.style.opacity=1" onerror="this.onerror=null; if(window.getProductImg && this.parentElement) this.parentElement.innerHTML=window.getProductImg(\'' + (pName||'').replace(/'/g, "\\'") + '\', \'\');">';
+    } else if (window.getProductImg) {
+        imgHtml = window.getProductImg(pName, '');
+    }
+    html += '<div style="flex: 0 0 180px; height: 240px; border-radius: 16px; overflow: hidden; background: var(--bg-card-hover); padding: 0;">' + imgHtml + '</div>';
+    
+    // Right side (Details)
+    html += '<div style="flex: 1; min-width: 200px;">';
+    html += '<div style="font-size: 22px; font-weight: 800; color: var(--text-main); margin-bottom: 4px; line-height: 1.2;">' + pName + '</div>';
+    html += '<div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; font-weight: 600;">' + pCat + '</div>';
+    html += '<div style="font-size: 18px; font-weight: 700; color: var(--accent); margin-bottom: 16px;">\u00A3' + pPrice + '</div>';
+    
+    // Fixed Color/Size
+    if ((d.colors && d.colors.length) || (d.sizes && d.sizes.length)) {
+        html += '<div class="modal-section"><div class="modal-section-title">Color & Size</div><div class="modal-tag-list">';
+        if (d.colors) d.colors.forEach(function(it) { html += '<span class="modal-tag info">' + (it.name || it) + '</span>'; });
+        if (d.sizes) d.sizes.forEach(function(it) { html += '<span class="modal-tag green">' + (it.name || it) + '</span>'; });
+        html += '</div></div>';
+    }
+
+    // Other attributes
+    var attrs = d.attributes || {};
+    var validKeys = Object.keys(attrs).filter(function(k) { return attrs[k] && attrs[k].length > 0; });
+    if (validKeys.length > 0) {
+        html += '<div class="modal-section"><div class="modal-section-title" style="margin-bottom: 12px;">Attributes</div>';
+        html += '<table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; text-align: left; border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; background: var(--bg-sku-card);">';
+        html += '<tbody>';
+        validKeys.forEach(function(k, index) {
+            var vals = attrs[k].map(function(it) { return it.name || it; }).join(', ');
+            var keyName = k.charAt(0).toUpperCase() + k.slice(1);
+            var bStyle = (index === validKeys.length - 1) ? '' : 'border-bottom: 1px solid var(--border-light);';
+            html += '<tr>';
+            html += '<td style="padding: 10px 14px; font-weight: 600; color: var(--text-muted); width: 35%; ' + bStyle + '">' + keyName + '</td>';
+            html += '<td style="padding: 10px 14px; color: var(--text-main); font-weight: 500; ' + bStyle + '">' + vals + '</td>';
+            html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+    }
+    
+    // Cities logic
+    if (d.cities && d.cities.length) {
+        var shuffled = d.cities.slice().sort(function() { return 0.5 - Math.random() });
+        var sample = shuffled.slice(0, 5);
+        html += '<div class="modal-section"><div class="modal-section-title">Available in Cities (Sample)</div><div class="modal-tag-list">';
+        sample.forEach(function(c) { html += '<span class="modal-tag warn">' + c + '</span>'; });
+        html += '</div>';
+        
+        // Search box
+        html += '<div style="margin-top: 12px; display: flex; gap: 8px;">';
+        html += '<input type="text" id="city-search-input" placeholder="Check your city..." style="flex:1; padding: 8px 12px; border: 1px solid var(--border-light); border-radius: 8px; font-size: 13px; background: var(--bg-input); color: var(--text-main);">';
+        html += '<button id="city-search-btn" class="toolbar-btn active" style="padding: 8px 16px; border-radius: 8px; font-size: 13px;">Check</button>';
+        html += '</div>';
+        html += '<div id="city-search-result" style="margin-top: 8px; font-size: 13px; font-weight: 500;"></div>';
+        html += '</div>';
+    }
+
+    html += '</div>'; // close right side
+    html += '</div>'; // close flex
+
+    modalBody.innerHTML = html;
+    
+    // Attach city search event
+    var cSearchBtn = document.getElementById('city-search-btn');
+    if (cSearchBtn) {
+        cSearchBtn.onclick = function() {
+            var q = (document.getElementById('city-search-input').value || '').trim().toLowerCase();
+            if (!q) return;
+            var found = d.cities.some(function(c) { return c.toLowerCase() === q; });
+            var resEl = document.getElementById('city-search-result');
+            if (found) {
+                resEl.textContent = 'Available in ' + q + '!';
+                resEl.style.color = 'var(--tag-green-text)';
+            } else {
+                resEl.textContent = 'Not available in your requested city.';
+                resEl.style.color = 'var(--tag-warn-text)';
+            }
+        };
+    }
+  }
+<!--VIEW_JS_END-->

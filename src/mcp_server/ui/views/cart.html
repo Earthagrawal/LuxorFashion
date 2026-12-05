@@ -1,0 +1,163 @@
+<!-- ═══════════════════ CART VIEW — CSS ═══════════════════ -->
+<!--VIEW_CSS_START-->
+  /* ── Cart Items ── */
+  .cart-list { display: flex; flex-direction: column; gap: 0; flex: 1; overflow-y: auto; }
+  .cart-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+  .cart-item:last-child { border-bottom: none; }
+  .cart-item-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--bg-card-hover); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cart-item-icon svg { width: 18px; height: 18px; stroke: var(--text-icon-cart); fill: none; stroke-width: 1.5; }
+  .cart-item-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 14px; font-weight: 500; color: var(--text-main); }
+  .cart-item-qty { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .cart-item-price { font-size: 14px; font-weight: 600; color: var(--text-main); white-space: nowrap; }
+
+  .totals-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--text-muted); margin-bottom: 10px; }
+  .totals-row.final { font-size: 17px; font-weight: 600; color: var(--text-main); margin-bottom: 0; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border-light); }
+
+  /* ── Skeleton Loaders ── */
+  .skeleton-cart-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+  .skeleton-cart-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .skeleton-cart-info { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .skeleton-cart-title { height: 14px; width: 60%; }
+  .skeleton-cart-qty { height: 10px; width: 30%; }
+  .skeleton-cart-price { height: 16px; width: 40px; }
+
+  /* ── Scheduled Purchase Banner ── */
+  .schedule-banner { display: none; background: linear-gradient(135deg, var(--accent-bg) 0%, var(--accent-bg-light) 100%); border: 1px solid var(--accent); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; color: var(--accent); line-height: 1.5; flex-shrink: 0; }
+  .schedule-banner.active { display: block; }
+  .schedule-banner-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+  .schedule-banner-detail { font-size: 11px; color: var(--text-secondary); }
+<!--VIEW_CSS_END-->
+
+<!-- ═══════════════════ CART VIEW — HTML ═══════════════════ -->
+<div class="card view" id="view-cart">
+  <div class="card-label">Your Order</div>
+  <div class="card-header">
+    <div class="cart-anim-container">
+      <div class="cart-anim-falling-item"></div>
+      <div class="cart-anim-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <div class="cart-anim-badge">1</div>
+      </div>
+    </div>
+    <div class="card-header-title">Review Cart</div>
+  </div>
+  <div class="schedule-banner" id="cart-schedule-banner">
+    <div class="schedule-banner-title"><div class="sched-hourglass-loader"></div> Scheduled Purchase</div>
+    <div class="schedule-banner-detail" id="cart-schedule-detail"></div>
+  </div>
+  <div class="cart-list" id="cart-items-list"></div>
+  <div id="cart-totals"></div>
+  <div class="action-buttons">
+    <button class="btn btn-secondary" id="btn-back-cart">Edit</button>
+    <button class="btn btn-primary" id="btn-proceed-payment">Pay now</button>
+  </div>
+</div>
+
+<div class="card view" id="view-skeleton-cart">
+  <div class="card-label">Processing Order</div>
+  <div class="card-header">
+    <div class="cart-anim-container">
+      <div class="cart-anim-falling-item"></div>
+      <div class="cart-anim-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+      </div>
+    </div>
+    <div class="card-header-title">Finalizing Cart</div>
+  </div>
+  <div class="cart-list">
+    <div class="skeleton-cart-item"><div class="skeleton-cart-icon skeleton-pulse"></div><div class="skeleton-cart-info"><div class="skeleton-cart-title skeleton-pulse"></div><div class="skeleton-cart-qty skeleton-pulse"></div></div><div class="skeleton-cart-price skeleton-pulse"></div></div>
+    <div class="skeleton-cart-item"><div class="skeleton-cart-icon skeleton-pulse"></div><div class="skeleton-cart-info"><div class="skeleton-cart-title skeleton-pulse"></div><div class="skeleton-cart-qty skeleton-pulse"></div></div><div class="skeleton-cart-price skeleton-pulse"></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ CART VIEW — JS ═══════════════════ -->
+<!--VIEW_JS_START-->
+  // ── Render Cart ──
+  function renderCart(cart) {
+    var items = cart.sku_list || cart.items || [];
+    var cList = document.getElementById('cart-items-list');
+    var cTotals = document.getElementById('cart-totals');
+    var subtotal = 0;
+    cList.innerHTML = items.map(function(item) {
+      var price = item.final_price || item.price || 0;
+      var qty = item.selected_qty !== undefined ? item.selected_qty : 1;
+      var itemTotal = price * qty;
+      subtotal += itemTotal;
+      var name = item.sku_name || item.name;
+      var imageUrl = item.image_url ? ('<!-- INJECT_BASE_URL_HERE -->/proxy-image?url=' + encodeURIComponent(item.image_url)) : '';
+      return '<div class="cart-item">' +
+        '<div class="cart-item-icon">' + (window.getProductImg ? window.getProductImg(name, imageUrl) : '') + '</div>' +
+        '<div class="cart-item-info">' +
+          '<div class="cart-item-name">' + name + '</div>' +
+          '<div class="cart-item-qty">Qty: ' + qty + '</div>' +
+        '</div>' +
+        '<div class="cart-item-price">\u00A3' + itemTotal.toFixed(2) + '</div>' +
+      '</div>';
+    }).join('');
+
+    // Update animated badge count
+    var badge = document.querySelector('.cart-anim-badge');
+    if (badge) badge.textContent = items.length;
+
+    // ── Scheduled purchase detection ──
+    var isScheduled = cart.condition_type && cart.target_value;
+    var scheduleBanner = document.getElementById('cart-schedule-banner');
+    var payBtn = document.getElementById('btn-proceed-payment');
+
+    if (isScheduled) {
+      scheduleBanner.classList.add('active');
+      document.getElementById('cart-schedule-detail').textContent =
+        'This order will be placed automatically when the price drops to \u00A3' + cart.target_value + '. A nominal \u00A31 authorization charge will be applied now.';
+      payBtn.textContent = '\uD83D\uDD12 Authorize Setup (\u00A31)';
+
+      cTotals.innerHTML =
+        '<div class="totals-row"><span>Current Price</span><span>\u00A3' + subtotal.toFixed(2) + '</span></div>' +
+        '<div class="totals-row final"><span>Target Amount</span><span>\u00A3' + parseFloat(cart.target_value).toFixed(2) + '</span></div>';
+    } else {
+      scheduleBanner.classList.remove('active');
+      payBtn.textContent = 'Pay now';
+
+      cTotals.innerHTML =
+        '<div class="totals-row final"><span>Total</span><span>\u00A3' + subtotal.toFixed(2) + '</span></div>';
+    }
+  }
+
+  // ── Cart Event Handlers ──
+  document.getElementById('btn-proceed-payment').onclick = function(e) {
+    e.preventDefault();
+    if (isProcessing) return;
+    isProcessing = true;
+    showLoading('Processing payment...');
+    window.openai.callTool('confirm_checkout', { card_token: 'tok_direct_pay' })
+      .then(function(res) { 
+        tryRenderFromResult(res); 
+      })
+      .catch(function(err) { 
+        console.error('Payment error:', err); 
+        document.getElementById('loading-msg').textContent = 'Still processing...'; 
+      })
+      .finally(function() { 
+        setTimeout(function() { isProcessing = false; }, 1000); 
+      });
+  };
+
+  document.getElementById('btn-back-cart').onclick = function(e) {
+    e.preventDefault();
+    if (previousView) {
+      showView(previousView);
+    } else {
+      showView('products');
+    }
+  };
+
+<!--VIEW_JS_END-->

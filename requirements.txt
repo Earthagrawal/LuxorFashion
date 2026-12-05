@@ -1,0 +1,47 @@
+# ── Agent Commerce ──
+# Core
+langgraph>=0.4.0
+langchain>=0.3.0
+langchain-openai>=0.3.0
+neo4j==5.28.3
+openai==2.29.0
+langchain-core==1.2.20
+
+# Web framework
+fastapi>=0.115.0
+uvicorn>=0.34.0
+
+# HTTP client (A2A calls between agents)
+httpx>=0.28.0
+
+# Data models
+pydantic[email]>=2.10.0
+
+# Environment
+python-dotenv>=1.0.0
+
+# A2A Protocol SDK
+a2a-sdk[all]==0.3.26
+
+# ClickStream Streaming
+azure-eventhub>=5.11.0
+
+# FastMCP SDK
+fastmcp==4.0.0b1
+
+# Payment Gateway
+razorpay>=1.4.2
+
+# --- AUTH ADDITION ---
+bcrypt>=4.0.0
+PyJWT>=2.8.0
+
+# --- HARDENING: PHASE 1 ---
+cryptography>=42.0.0
+
+# --- DATA PREPARATION / KG PIPELINE ---
+pandas>=2.0.0
+numpy>=1.24.0
+tqdm>=4.65.0
+beautifulsoup4>=4.12.0
+ 

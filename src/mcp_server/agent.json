@@ -1,0 +1,49 @@
+{
+  "name": "Luxor Fashion Shopping Agent",
+  "description": "The user's primary shopping assistant for Luxor Fashion. Orchestrates apparel discovery, cart negotiation, and payment settlement across Merchant and Payment agents via the AP2 protocol.",
+  "version": "2.0.0",
+  "url": "https://luxor.azurewebsites.net",
+  "icon_url": "https://luxor.azurewebsites.net/icon.png",
+  "protocol": "MCP",
+  "default_input_modes": ["text"],
+  "default_output_modes": ["text", "ui"],
+  "capabilities": {
+    "streaming": false,
+    "delegated_purchase": true,
+    "mandate_signing": "ES256"
+  },
+  "skills": [
+    {
+      "id": "apparel_search",
+      "name": "Apparel Search",
+      "description": "Create an intent mandate from the user's query and negotiate with the Merchant Agent to discover apparel.",
+      "tags": ["search", "apparel", "intent", "mandate"]
+    },
+    {
+      "id": "cart_negotiation",
+      "name": "Cart Negotiation",
+      "description": "Negotiate product selection, pricing, and cart finalization with the Merchant Agent.",
+      "tags": ["cart", "checkout", "negotiation"]
+    },
+    {
+      "id": "payment_settlement",
+      "name": "Payment Settlement",
+      "description": "Create payment mandates and settle transactions via the Payment Processor Agent.",
+      "tags": ["payment", "razorpay", "settlement"]
+    }
+  ],
+  "downstream_agents": [
+    {
+      "name": "Merchant Agent",
+      "url": "http://localhost:8002",
+      "protocol": "A2A",
+      "role": "Product discovery and cart mandate creation"
+    },
+    {
+      "name": "Payment Processor",
+      "url": "http://localhost:8003",
+      "protocol": "A2A",
+      "role": "Payment link creation and payment verification"
+    }
+  ]
+}

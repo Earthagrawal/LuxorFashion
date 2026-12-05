@@ -1,0 +1,54 @@
+<!-- ═══════════════════ FALLBACK (OUT OF STOCK) VIEW — CSS ═══════════════════ -->
+<!--VIEW_CSS_START-->
+  /* ── Fallback Out-Of-Stock View ── */
+  .fallback-container { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; padding: 32px 20px; gap: 20px; }
+
+  .fallback-icon-wrapper { width: 80px; height: 80px; border-radius: 50%; background: rgba(211,47,47,0.08); display: flex; align-items: center; justify-content: center; animation: fallback-pulse 2.5s ease-in-out infinite; }
+  .fallback-icon-wrapper svg { width: 40px; height: 40px; stroke: #d32f2f; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes fallback-pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(211,47,47,0.1); }
+    50% { transform: scale(1.06); box-shadow: 0 0 24px rgba(211,47,47,0.25); }
+  }
+
+  .fallback-title { font-size: 18px; font-weight: 700; color: var(--text-main); line-height: 1.4; }
+  .fallback-message { font-size: 14px; color: var(--text-secondary); line-height: 1.6; max-width: 320px; }
+  .fallback-hint { font-size: 12px; color: var(--text-muted); font-style: italic; }
+
+  .fallback-back-btn { margin-top: 8px; }
+<!--VIEW_CSS_END-->
+
+<!-- ═══════════════════ FALLBACK (OUT OF STOCK) VIEW — HTML ═══════════════════ -->
+<div class="card view" id="view-fallback">
+  <div class="card-label">Stock Unavailable</div>
+  <div class="card-header">
+    <div class="cross-wrapper">
+      <div class="healing-wave"></div>
+      <svg class="cross-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M35 10 h30 v25 h25 v30 h-25 v25 h-30 v-25 h-25 v-30 h25 z" stroke-linejoin="round" />
+      </svg>
+    </div>
+    <div class="card-header-title">Out Of Stock</div>
+  </div>
+  <div class="fallback-container">
+    <div class="fallback-icon-wrapper">
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="15" y1="9" x2="9" y2="15"/>
+        <line x1="9" y1="9" x2="15" y2="15"/>
+      </svg>
+    </div>
+    <div class="fallback-title">Products Currently Unavailable</div>
+    <div class="fallback-message">The products for the available query are currently out of stock. Please try again later.</div>
+    <div class="fallback-hint">Our inventory is updated frequently — check back soon!</div>
+    <button class="btn btn-secondary fallback-back-btn" id="btn-fallback-back">← Back to Results</button>
+  </div>
+</div>
+
+<!-- ═══════════════════ FALLBACK (OUT OF STOCK) VIEW — JS ═══════════════════ -->
+<!--VIEW_JS_START-->
+  // ── Fallback View: Back Button ──
+  document.getElementById('btn-fallback-back').onclick = function() {
+    if (lastProducts.length) renderProducts(lastProducts);
+    showView('products');
+  };
+<!--VIEW_JS_END-->

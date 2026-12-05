@@ -1,0 +1,26 @@
+{
+  "name": "Merchant Agent (MA)",
+  "description": "Luxor Fashion Merchant Agent — searches products using Neo4j graph discovery and manages cart mandates with AP2 cryptographic signing.",
+  "version": "1.0.0",
+  "url": "http://localhost:8002",
+  "protocol": "A2A",
+  "default_input_modes": ["text"],
+  "default_output_modes": ["text"],
+  "capabilities": {
+    "streaming": false,
+    "mandate_signing": "ES256"
+  },
+  "skills": [
+    {
+      "id": "product_search_and_cart",
+      "name": "Product Search & Cart Management",
+      "description": "Searches for apparel products based on user intent and creates/updates cart mandates. Handles the full merchant flow: read intent → search products → build cart.",
+      "tags": ["apparel", "cart", "product search", "merchant"],
+      "examples": [
+        "Find summer dresses",
+        "I need something for a party",
+        "Search for running shoes"
+      ]
+    }
+  ]
+}
