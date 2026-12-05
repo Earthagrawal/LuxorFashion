@@ -180,7 +180,7 @@ def intent_mandate_updator(
         )
         try:
             response = _query_llm.invoke(prompt)
-            existing_mandate.updated_user_query = response.content.strip()
+            existing_mandate.updated_user_query = response.text.strip()
         except Exception as llm_err:
             logger.warning(f"[SA] LLM query refinement failed ({llm_err}). Using raw query.")
             existing_mandate.updated_user_query = new_user_query

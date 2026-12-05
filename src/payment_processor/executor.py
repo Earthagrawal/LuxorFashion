@@ -118,7 +118,7 @@ class PaymentProcessorExecutor(AgentExecutor):
 
             # Get the last message content (which is a ToolMessage if return_direct=True, or AIMessage)
             last_msg = result["messages"][-1] if result["messages"] else None
-            response_text = last_msg.content if last_msg and hasattr(last_msg, "content") else "No response generated."
+            response_text = last_msg.text if last_msg and hasattr(last_msg, "content") else "No response generated."
 
             await event_queue.enqueue_event(
                 TaskArtifactUpdateEvent(
