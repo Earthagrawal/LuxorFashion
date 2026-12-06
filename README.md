@@ -1,5 +1,14 @@
 # Luxor Fashion — Agentic Commerce Platform
 
+> **ETHGlobal Agentic Markets:** **[luxor-agentic.vercel.app](https://luxor-agentic.vercel.app)**
+>
+> The agentic web app lives in [`web/`](web/). See **[web/README.md](web/README.md)** for architecture, sponsor-track details and every on-chain artifact:
+> - ENSv2 agent identities `merchant.luxorfashion.eth` / `concierge.luxorfashion.eth`
+> - Bloxchain-governed treasury
+> - x402 + HCS on Hedera
+>
+> Bloxchain builder feedback: [FEEDBACK.md](FEEDBACK.md).
+
 Luxor Fashion is an agentic commerce system for luxury apparel discovery, cart negotiation, conditional price-drop purchasing, and payment settlement. It combines the **Model Context Protocol (MCP)** with interactive MCP Apps UI, the **Agent-to-Agent (A2A)** protocol, **AP2 cryptographic mandates**, and a **Neo4j** product knowledge graph.
 
 ## Architecture
