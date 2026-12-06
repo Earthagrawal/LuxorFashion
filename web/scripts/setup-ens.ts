@@ -93,7 +93,7 @@ const pub = createPublicClient({ chain: sepolia, transport: http(RPC) });
 const wal = createWalletClient({ chain: sepolia, transport: http(RPC), account: owner });
 
 async function send(req: { address: Address; abi: readonly unknown[]; functionName: string; args: readonly unknown[] }) {
-  const { request } = await pub.simulateContract({ account: owner, ...(req as never) });
+  const { request } = await pub.simulateContract({ account: owner, ...req } as never);
   const hash = await wal.writeContract(request as never);
   const rc = await pub.waitForTransactionReceipt({ hash });
   log(`  ${req.functionName} ${rc.status} ${hash}`);
@@ -164,8 +164,9 @@ async function spawn(label: string, quiet = false) {
   const sub = need("ENS_SUBREGISTRY") as Address;
   const resolver = need("ENS_RESOLVER") as Address;
   const name = `${label}.${PARENT}`;
-  const existing = await pub.getEnsResolver({ name: normalize(name) }).catch(() => null);
-  if (existing && existing !== zeroAddress) {
+  // Ask the subregistry directly — a resolver lookup would fall back to the parent's (wildcard) resolver.
+  const subExpiry = await pub.readContract({ address: sub, abi: userRegistryAbi, functionName: "getExpiry", args: [BigInt(labelhash(label))] }).catch(() => 0n);
+  if (subExpiry > BigInt(Math.floor(Date.now() / 1000))) {
     if (!quiet) log(`• ${name} already exists`);
     else log(`• ${name}`);
     return;
