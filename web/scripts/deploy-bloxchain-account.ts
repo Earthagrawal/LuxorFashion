@@ -136,6 +136,18 @@ async function main() {
   const SEL_R = "0x" + keccak256(toHex(SIG_R)).slice(2, 10);
   const SEL_V = "0x" + keccak256(toHex(SIG_V)).slice(2, 10);
 
+  /* funding — gas for the agent + relayer, float for the treasury */
+  const topUp = async (to: Address, min: bigint, amt: bigint, label: string) => {
+    const b = await pc.getBalance({ address: to });
+    if (b >= min) return;
+    const h = await ownerW.sendTransaction({ to, value: amt });
+    await pc.waitForTransactionReceipt({ hash: h });
+    log(`✓ Funded ${label} with ${formatEther(amt)} ETH`);
+  };
+  await topUp(agent.address, parseEther("0.002"), parseEther("0.004"), "agent (gas)");
+  await topUp(bcast.address, parseEther("0.002"), parseEther("0.004"), "broadcaster (gas)");
+  await topUp(account, parseEther("0.0005"), parseEther("0.002"), "treasury");
+
   /* 3 — guard config */
   if (!process.env.BLOX_GUARD_TX) {
     const actions = [
@@ -156,7 +168,7 @@ async function main() {
       { actionType: GuardConfigActionType.ADD_TARGET_TO_WHITELIST, data: encodeAddTargetToWhitelist(pc, GC_DEFS, SEL_V as Hex, settlement) },
     ];
     const meta = await ownerSigned(GC.GUARD_CONFIG_BATCH_META_SELECTOR, GC.GUARD_CONFIG_BATCH_EXECUTE_SELECTOR, guardConfigBatchExecutionParams(pc, GC_DEFS, actions), GUARD_CONTROLLER_OPERATION_TYPES.CONTROLLER_CONFIG_BATCH);
-    const res = await gcB.guardConfigBatchRequestAndApprove(meta, { from: bcast.address, gas: 3_000_000n });
+    const res = await gcB.guardConfigBatchRequestAndApprove(meta, { from: bcast.address, gas: 12_000_000n });
     await gcB.waitForTransactionAndAssertInner(res);
     setEnv("BLOX_GUARD_TX", res.hash);
     log(`✓ GuardController allowlist configured  tx ${res.hash}`);
@@ -184,7 +196,7 @@ async function main() {
       grant(BC, SEL_V as Hex, [A.EXECUTE_META_APPROVE, A.EXECUTE_META_CANCEL]),
     ];
     const meta = await ownerSigned(RB.ROLE_CONFIG_BATCH_META_SELECTOR, RB.ROLE_CONFIG_BATCH_EXECUTE_SELECTOR, roleConfigBatchExecutionParams(pc, RBAC_DEFS, actions), RUNTIME_RBAC_OPERATION_TYPES.ROLE_CONFIG_BATCH);
-    const res = await rbacB.roleConfigBatchRequestAndApprove(meta, { from: bcast.address, gas: 10_000_000n });
+    const res = await rbacB.roleConfigBatchRequestAndApprove(meta, { from: bcast.address, gas: 30_000_000n });
     await rbacB.waitForTransactionAndAssertInner(res);
     setEnv("BLOX_ROLES_TX", res.hash);
     log(`✓ RuntimeRBAC roles configured  tx ${res.hash}`);
@@ -199,18 +211,6 @@ async function main() {
     });
     log(formatFlowReadiness(ready));
   }
-
-  /* 5 — funding */
-  const topUp = async (to: Address, min: bigint, amt: bigint, label: string) => {
-    const b = await pc.getBalance({ address: to });
-    if (b >= min) return;
-    const h = await ownerW.sendTransaction({ to, value: amt });
-    await pc.waitForTransactionReceipt({ hash: h });
-    log(`✓ Funded ${label} with ${formatEther(amt)} ETH`);
-  };
-  await topUp(account, parseEther("0.0005"), parseEther("0.002"), "treasury");
-  await topUp(agent.address, parseEther("0.002"), parseEther("0.004"), "agent (gas)");
-  await topUp(bcast.address, parseEther("0.002"), parseEther("0.004"), "broadcaster (gas)");
 
   log("\nDone. Treasury is live:");
   log(`  https://sepolia.etherscan.io/address/${account}`);

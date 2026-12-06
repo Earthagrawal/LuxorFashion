@@ -37,6 +37,16 @@ async function main() {
     const key = PrivateKey.fromStringECDSA(strip0x(need(keyVar)));
     let id = process.env[idVar];
     if (!id) {
+      // The key's EVM alias may already back an account (e.g. faucet-created hollow account).
+      const evm = key.publicKey.toEvmAddress();
+      const existing = await fetch(`https://testnet.mirrornode.hedera.com/api/v1/accounts/0x${evm}`).then((r) => (r.ok ? r.json() : null));
+      if (existing?.account) {
+        id = existing.account as string;
+        setEnv(idVar, id, label);
+        log(`✓ Adopted existing ${label} ${id} (alias 0x${evm}); first signed transaction completes it`);
+      }
+    }
+    if (!id) {
       const tx = await new AccountCreateTransaction()
         .setECDSAKeyWithAlias(key)
         .setInitialBalance(new Hbar(hbar))

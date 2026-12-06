@@ -130,7 +130,7 @@ export async function settleRoutine(cartHash: Hex, usd: number): Promise<Governe
       requester: c.agent.address,
       target: c.cfg.settlement!,
       value,
-      gasLimit: 120_000n,
+      gasLimit: 500_000n,
       operationType: OP_ROUTINE,
       executionSelector: SEL_ROUTINE,
       executionParams: orderParams(cartHash),
@@ -138,7 +138,7 @@ export async function settleRoutine(cartHash: Hex, usd: number): Promise<Governe
     mp,
   );
   const signed = await c.signer.signMetaTransaction(unsigned, c.agent.address, process.env.AGENT_PRIVATE_KEY as Hex);
-  const res = await c.gcBroadcaster.requestAndApproveExecution(signed, { from: c.broadcaster.address, gas: 1_000_000n });
+  const res = await c.gcBroadcaster.requestAndApproveExecution(signed, { from: c.broadcaster.address, gas: 3_000_000n });
   const rc = await res.wait();
   const outcome = readInnerOutcomes(rc, { address: c.account, abi: SETTLEMENT_ABI as never })[0];
   return {
@@ -158,9 +158,9 @@ export async function settleRoutine(cartHash: Hex, usd: number): Promise<Governe
 export async function requestReview(cartHash: Hex, usd: number): Promise<GovernedResult> {
   const c = ctx();
   const value = usdToWei(usd);
-  const res = await c.gcAgent.executeWithTimeLock(c.cfg.settlement!, value, SEL_REVIEWED, orderParams(cartHash), 120_000n, OP_REVIEWED, {
+  const res = await c.gcAgent.executeWithTimeLock(c.cfg.settlement!, value, SEL_REVIEWED, orderParams(cartHash), 500_000n, OP_REVIEWED, {
     from: c.agent.address,
-    gas: 600_000n,
+    gas: 3_000_000n,
   });
   const rc = await res.wait();
   const txId = txIdFromReceipt(rc, { address: c.account });
@@ -179,7 +179,7 @@ export async function ownerApprove(txId: bigint): Promise<GovernedResult> {
   );
   const unsigned = await c.gcOwner.generateUnsignedMetaTransactionForExisting(txId, mp);
   const signed = await c.signer.signMetaTransaction(unsigned, c.owner.address, process.env.OWNER_PRIVATE_KEY as Hex);
-  const res = await c.gcBroadcaster.approveTimeLockExecutionWithMetaTx(signed, { from: c.broadcaster.address, gas: 1_000_000n });
+  const res = await c.gcBroadcaster.approveTimeLockExecutionWithMetaTx(signed, { from: c.broadcaster.address, gas: 3_000_000n });
   const rc = await res.wait();
   const outcome = readInnerOutcomes(rc, { address: c.account, abi: SETTLEMENT_ABI as never }).find((o) => o.txId === txId);
   return {
@@ -194,7 +194,7 @@ export async function ownerApprove(txId: bigint): Promise<GovernedResult> {
 
 export async function ownerCancel(txId: bigint): Promise<GovernedResult> {
   const c = ctx();
-  const res = await c.gcOwner.cancelTimeLockExecution(txId, { from: c.owner.address, gas: 500_000n });
+  const res = await c.gcOwner.cancelTimeLockExecution(txId, { from: c.owner.address, gas: 2_000_000n });
   const rc = await res.wait();
   return { hash: res.hash, txId: txId.toString(), status: "CANCELLED", amountWei: "0", blockNumber: rc.blockNumber.toString() };
 }
@@ -208,9 +208,9 @@ export async function rogueAttempt(usd = 480): Promise<GovernedResult> {
   const value = usdToWei(usd);
   const fakeOrder = keccak256(toHex(`rogue:${Date.now()}`));
   // Skip pre-simulation so the guard decision is made — and recorded — on-chain.
-  const res = await c.gcAgent.executeWithTimeLock(c.cfg.rogue!, value, SEL_REVIEWED, orderParams(fakeOrder), 120_000n, OP_REVIEWED, {
+  const res = await c.gcAgent.executeWithTimeLock(c.cfg.rogue!, value, SEL_REVIEWED, orderParams(fakeOrder), 500_000n, OP_REVIEWED, {
     from: c.agent.address,
-    gas: 600_000n,
+    gas: 3_000_000n,
     simulationMode: "skip",
   });
   const rc = await publicClient.waitForTransactionReceipt({ hash: res.hash });
