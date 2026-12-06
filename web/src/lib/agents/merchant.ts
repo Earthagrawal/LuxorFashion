@@ -25,27 +25,36 @@ export type ScoredProduct = { product: Product; quote: LiveQuote; score: number 
 
 const norm = (s: string | null | undefined) => (s ?? "").toLowerCase();
 
-/** Merchant catalog search: hard filters, then keyword relevance. */
+/**
+ * Merchant catalog search. Category, gender and budget are hard constraints;
+ * colour, occasion, material and keywords rank the results. If the category
+ * has nothing within the constraints, it widens to the whole catalogue.
+ */
 export function searchCatalog(f: SearchFilters, limit = 8): ScoredProduct[] {
+  const strict = rank(f, true);
+  return (strict.length ? strict : rank(f, false)).slice(0, limit);
+}
+
+function rank(f: SearchFilters, byCategory: boolean): ScoredProduct[] {
   const now = Date.now();
   const kws = (f.keywords ?? []).map(norm).filter((k) => k.length > 2);
   const results: ScoredProduct[] = [];
   for (const p of CATALOG) {
-    if (f.category && !norm(p.category).includes(norm(f.category)) && norm(p.type) !== norm(f.category)) continue;
-    if (f.color && norm(p.color) !== norm(f.color)) continue;
+    if (byCategory && f.category && !norm(p.category).includes(norm(f.category)) && norm(p.type) !== norm(f.category)) continue;
     if (f.gender && p.gender !== "Unisex" && norm(p.gender) !== norm(f.gender)) continue;
-    if (f.occasion && !norm(p.occasion).includes(norm(f.occasion))) continue;
-    if (f.material && !norm(p.material).includes(norm(f.material))) continue;
     const q = quote(p, now);
     if (f.max_price && q.price > f.max_price) continue;
     const hay = [p.name, p.category, p.type, p.style, p.color, p.material, p.occasion, p.season, p.line].map(norm).join(" ");
     let score = 1;
+    if (f.color && norm(p.color) === norm(f.color)) score += 3;
+    if (f.occasion && norm(p.occasion).includes(norm(f.occasion))) score += 2;
+    if (f.material && norm(p.material).includes(norm(f.material))) score += 2;
     for (const k of kws) if (hay.includes(k.replace(/s$/, ""))) score += 2;
     if (q.markdown) score += 0.5;
     if (!p.inStock) score -= 3;
     results.push({ product: p, quote: q, score });
   }
-  return results.sort((a, b) => b.score - a.score || a.quote.price - b.quote.price).slice(0, limit);
+  return results.sort((a, b) => b.score - a.score || a.quote.price - b.quote.price);
 }
 
 function merchantKey(): JsonWebKey {

@@ -5,7 +5,8 @@ import { explorer } from "@/lib/config";
 import { cx, Empty, Hash, Pill, SectionHead, Stat, usd } from "@/components/ui";
 
 type Ev = { kind: string; sequence: number; consensus: string; at: string; agent: string; usd?: number; ref?: string; data: Record<string, unknown>; payer: string };
-type Transfer = { id: string; at: string; usdc: number; counterparty: string | null; result: string };
+type Transfer = { id: string; at: string; usdc: number; counterparty: string | null; result: string; kind?: string };
+const FLOW_LABEL: Record<string, string> = { "x402.revenue": "x402 revenue", "x402.cost": "x402 signal cost", funding: "Treasury funding", transfer: "Transfer" };
 type Ledger = {
   topic: string | null;
   agent: { id: string | null; balance: { hbar: number; usdc: number } | null };
@@ -109,11 +110,12 @@ export default function LedgerPage() {
                     {l.transfers.slice(0, 12).map((t) => (
                       <li key={t.id} className="flex items-center justify-between gap-3 px-6 py-3 text-[13px]">
                         <div>
-                          <div className={t.usdc > 0 ? "text-ok" : "text-bad"}>
+                          <div className={t.kind === "funding" ? "text-ivory" : t.usdc > 0 ? "text-ok" : "text-bad"}>
                             {t.usdc > 0 ? "+" : ""}
                             {t.usdc.toFixed(2)} USDC
                           </div>
                           <div className="text-[11.5px] text-dim">
+                            {t.kind ? `${FLOW_LABEL[t.kind] ?? t.kind} · ` : ""}
                             {t.usdc > 0 ? "from" : "to"} {t.counterparty ?? "—"} · {new Date(Number(t.at.split(".")[0]) * 1000).toLocaleString()}
                           </div>
                         </div>

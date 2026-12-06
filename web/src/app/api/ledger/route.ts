@@ -15,12 +15,21 @@ export async function GET() {
     merchantId ? accountBalances(merchantId) : Promise.resolve(null),
     agentId ? usdcTransfers(agentId, 100) : Promise.resolve([]),
   ]);
-  // P&L from on-ledger USDC flows of the agent account (source of truth) …
-  const revenue = transfers.filter((t) => t.usdc > 0 && t.result === "SUCCESS").reduce((s, t) => s + t.usdc, 0);
-  const spend = transfers.filter((t) => t.usdc < 0 && t.result === "SUCCESS").reduce((s, t) => s - t.usdc, 0);
+  // Classify each on-ledger USDC movement by the x402 settlement the agent anchored to HCS for it.
+  // Only matched settlements count toward P&L; anything else (e.g. treasury top-ups) is funding.
+  const toPath = (ref: string) => ref.replace("@", "-").replace(/\.(\d+)$/, "-$1");
+  const revenueRefs = new Set(events.filter((e) => e.kind === "x402.revenue" && e.ref).map((e) => toPath(e.ref!)));
+  const costRefs = new Set(events.filter((e) => e.kind === "x402.cost" && e.ref).map((e) => toPath(e.ref!)));
+  const classified = transfers.map((t) => ({
+    ...t,
+    kind: revenueRefs.has(t.id) ? "x402.revenue" : costRefs.has(t.id) ? "x402.cost" : t.usdc > 0 ? "funding" : "transfer",
+  }));
+  const ok = (t: (typeof classified)[number]) => t.result === "SUCCESS";
+  const revenue = classified.filter((t) => ok(t) && t.kind === "x402.revenue").reduce((s, t) => s + t.usdc, 0);
+  const spend = classified.filter((t) => ok(t) && t.kind === "x402.cost").reduce((s, t) => s - t.usdc, 0);
   // … plus HCS fees the agent paid for its own audit trail.
   const hcsFees = events.filter((e) => e.payer === agentId).length * HCS_FEE_USD;
-  const counterparties = new Set(transfers.filter((t) => t.usdc > 0 && t.counterparty).map((t) => t.counterparty));
+  const counterparties = new Set(classified.filter((t) => t.kind === "x402.revenue" && t.counterparty).map((t) => t.counterparty));
   return NextResponse.json({
     topic,
     agent: { id: agentId, balance: agentBal },
@@ -33,7 +42,7 @@ export async function GET() {
       payingCounterparties: counterparties.size,
       pricing: conciergePrice(agentBal?.usdc ?? null),
     },
-    transfers,
+    transfers: classified,
     events,
   });
 }
