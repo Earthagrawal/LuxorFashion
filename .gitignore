@@ -30,3 +30,5 @@ install.ps1
 # OS files
 .DS_Store
 Thumbs.db
+.playwright-mcp/
+!.env.example
