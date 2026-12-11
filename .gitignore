@@ -11,6 +11,7 @@ env/
 # Environment & secrets
 .env
 .env.*
+new.env
 
 # Runtime databases & keystores
 databases/*.db
