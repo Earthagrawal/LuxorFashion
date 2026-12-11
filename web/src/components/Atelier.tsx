@@ -19,16 +19,54 @@ const PROMPTS = [
   "A travel duffle that will last a decade",
 ];
 
-type Turn = { q: string; intent?: ParsedIntent; results?: ScoredProduct[]; discovery?: { merchant: string; a2a: string; verified: boolean }; error?: string };
+type VoiceLatency = {
+  vad: number;
+  stt: number;
+  agent: number;
+  tts: number;
+  total: number;
+};
+
+type VoiceQueryResponse = {
+  transcript: string;
+  reply_text: string;
+  audio_base64: string | null;
+  audio_mime?: string;
+  stt_model?: string;
+  tts_backend?: string;
+  concierge?: {
+    intent: ParsedIntent;
+    results: ScoredProduct[];
+    discovery: Turn["discovery"];
+  } | null;
+  latency_ms: VoiceLatency;
+};
+
+type Turn = {
+  q: string;
+  viaVoice?: boolean;
+  sttModel?: string;
+  ttsBackend?: string;
+  latencyMs?: VoiceLatency;
+  intent?: ParsedIntent;
+  results?: ScoredProduct[];
+  discovery?: { merchant: string; a2a: string; verified: boolean };
+  error?: string;
+};
 
 export function Atelier() {
   const [query, setQuery] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState<string | null>(null);
   const [cat, setCat] = useState<string>("All");
   const [open, setOpen] = useState<Product | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const chatRef = useRef<HTMLDivElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 30_000);
@@ -52,6 +90,128 @@ export function Atelier() {
     } finally {
       setBusy(false);
       setTimeout(() => chatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+  }
+
+  function playBase64Audio(b64: string, mime = "audio/wav") {
+    try {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      audio.onended = () => URL.revokeObjectURL(url);
+      void audio.play().catch(() => {
+        // Browser autoplay policy may block if user gesture expired
+      });
+    } catch {
+      // Ignore malformed audio payloads
+    }
+  }
+
+  async function sendVoiceBlob(blob: Blob) {
+    setBusy(true);
+    setVoiceStatus("Transcribing & querying concierge…");
+    setTurns((t) => [...t, { q: "🎙️ Processing voice query…", viaVoice: true }]);
+
+    try {
+      const fd = new FormData();
+      fd.append("audio", blob, "luxor-voice.webm");
+      const res = await fetch("/api/voice/query", { method: "POST", body: fd });
+      const data = (await res.json()) as VoiceQueryResponse & { error?: string };
+      if (!res.ok) throw new Error(data.error ?? `Voice request failed (${res.status})`);
+
+      const recognized = data.transcript?.trim() || "(no speech detected)";
+      setQuery(data.transcript?.trim() ?? "");
+
+      if (data.audio_base64) {
+        playBase64Audio(data.audio_base64, data.audio_mime ?? "audio/wav");
+      }
+
+      const fallbackIntent: ParsedIntent = data.concierge?.intent ?? {
+        filters: {
+          category: null,
+          color: null,
+          gender: null,
+          occasion: null,
+          material: null,
+          max_price: null,
+          keywords: [],
+        },
+        budget_usd: null,
+        target_price: null,
+        reply: data.reply_text,
+        engine: "rules",
+      };
+
+      setTurns((t) => [
+        ...t.slice(0, -1),
+        {
+          q: recognized,
+          viaVoice: true,
+          sttModel: data.stt_model,
+          ttsBackend: data.tts_backend,
+          latencyMs: data.latency_ms,
+          intent: fallbackIntent,
+          results: data.concierge?.results ?? [],
+          discovery: data.concierge?.discovery,
+        },
+      ]);
+      setVoiceStatus(null);
+    } catch (e) {
+      const msg = (e as Error).message;
+      setTurns((t) => [...t.slice(0, -1), { q: "🎙️ Voice query", viaVoice: true, error: msg }]);
+      setVoiceStatus(null);
+    } finally {
+      setBusy(false);
+      setTimeout(() => chatRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+    }
+  }
+
+  async function startRecording() {
+    if (busy || recording) return;
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      setVoiceStatus("Microphone API unavailable in this browser.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      audioChunksRef.current = [];
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : MediaRecorder.isTypeSupported("audio/webm")
+          ? "audio/webm"
+          : "";
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) audioChunksRef.current.push(ev.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((tr) => tr.stop());
+        streamRef.current = null;
+        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        if (blob.size > 250) {
+          void sendVoiceBlob(blob);
+        } else {
+          setVoiceStatus("Recording too short — hold the mic button while speaking.");
+        }
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setRecording(true);
+      setVoiceStatus("Listening… release mic to send");
+    } catch {
+      setVoiceStatus("Microphone permission denied.");
+    }
+  }
+
+  function stopRecording() {
+    if (!recording) return;
+    setRecording(false);
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
     }
   }
 
@@ -89,10 +249,58 @@ export function Atelier() {
               placeholder="Describe the piece, the occasion, your price…"
               className="h-11 flex-1 bg-transparent text-[15px] outline-none placeholder:text-dim"
             />
+            <button
+              type="button"
+              disabled={busy && !recording}
+              title="Hold to speak (Push-to-Talk)"
+              aria-label={recording ? "Release to send voice query" : "Hold to speak"}
+              aria-pressed={recording}
+              onMouseDown={() => void startRecording()}
+              onMouseUp={stopRecording}
+              onMouseLeave={() => {
+                if (recording) stopRecording();
+              }}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                void startRecording();
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                stopRecording();
+              }}
+              onTouchCancel={stopRecording}
+              onKeyDown={(e) => {
+                if ((e.key === " " || e.key === "Enter") && !recording) {
+                  e.preventDefault();
+                  void startRecording();
+                }
+              }}
+              onKeyUp={(e) => {
+                if ((e.key === " " || e.key === "Enter") && recording) {
+                  e.preventDefault();
+                  stopRecording();
+                }
+              }}
+              className={cx(
+                "flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-xs font-medium transition select-none",
+                recording
+                  ? "animate-pulse border-bad/70 bg-bad/15 text-bad shadow-[0_0_20px_rgba(229,57,53,0.35)]"
+                  : "border-gold/40 bg-gold/10 text-gold-2 hover:border-gold/70 hover:bg-gold/20 disabled:opacity-50",
+              )}
+            >
+              <span aria-hidden="true">{recording ? "●" : "🎙"}</span>
+              <span className="hidden sm:inline">{recording ? "Release" : "Hold to speak"}</span>
+            </button>
             <button disabled={busy} className="btn-gold flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold">
               {busy ? <Spinner /> : null} Ask concierge
             </button>
           </form>
+          {voiceStatus && (
+            <div className="mt-2.5 flex items-center gap-2 pl-4 text-[12px] text-gold-2" role="status" aria-live="polite">
+              <span className={cx("h-2 w-2 rounded-full", recording ? "animate-ping bg-bad" : "bg-gold")} />
+              <span>{voiceStatus}</span>
+            </div>
+          )}
           <div className="mt-4 flex flex-wrap gap-2">
             {PROMPTS.map((p) => (
               <button key={p} onClick={() => ask(p)} className="rounded-full border hairline px-3.5 py-1.5 text-[12px] text-mute transition hover:border-gold/50 hover:text-ivory">
@@ -158,6 +366,19 @@ export function Atelier() {
                           </Pill>
                         )}
                         <span className="text-dim">intent · {t.intent.engine === "gemini" ? "Gemini" : "rules"}</span>
+                        {(t.viaVoice || t.latencyMs) && (
+                          <>
+                            <Pill tone="gold">{t.sttModel ?? "openai/whisper-tiny"}</Pill>
+                            {t.latencyMs && (
+                              <span
+                                className="rounded-full border border-gold/25 bg-gold/[0.06] px-2.5 py-0.5 font-mono text-[10.5px] text-ivory/80"
+                                title={`TTS backend: ${t.ttsBackend ?? "none"}`}
+                              >
+                                VAD {Math.round(t.latencyMs.vad)}ms · STT {Math.round(t.latencyMs.stt)}ms · Agent {Math.round(t.latencyMs.agent)}ms · TTS {Math.round(t.latencyMs.tts)}ms · Total {Math.round(t.latencyMs.total)}ms
+                              </span>
+                            )}
+                          </>
+                        )}
                       </div>
                       <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
                         {(t.results ?? []).map((r) => (

@@ -41,7 +41,7 @@ async function main() {
     setEnv("PROOF_CANCEL_TX", c.hash);
   }
   if (which.includes("cancel-pending")) {
-    for (const id of (await treasurySnapshot()).pending) {
+    for (const id of (await treasurySnapshot()).pending ?? []) {
       const c = await ownerCancel(BigInt(id));
       log(`  cancelled #${id}  ${tx(c.hash)}`);
     }
