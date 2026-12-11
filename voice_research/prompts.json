@@ -1,0 +1,302 @@
+[
+  {
+    "id": "utt_001",
+    "intent": "search",
+    "sku_ids": ["LXR-HB-001"],
+    "text": "Yaar black Aurelia Tote calfskin leather handbag dikhao everyday luxury ke liye"
+  },
+  {
+    "id": "utt_002",
+    "intent": "search",
+    "sku_ids": ["LXR-HB-002"],
+    "text": "Beige color mein Celeste Shoulder Bag monogram canvas wala available hai kya"
+  },
+  {
+    "id": "utt_003",
+    "intent": "search",
+    "sku_ids": ["LXR-HB-003"],
+    "text": "Show me the red Noor Crossbody in epi leather for casual luxury"
+  },
+  {
+    "id": "utt_004",
+    "intent": "search",
+    "sku_ids": ["LXR-HB-004"],
+    "text": "Evening wear ke liye gold Minuit Evening Clutch lambskin mein dikhana"
+  },
+  {
+    "id": "utt_005",
+    "intent": "search",
+    "sku_ids": ["LXR-HB-005"],
+    "text": "Check if the brown Sable Crocodile Shoulder Bag is back in stock"
+  },
+  {
+    "id": "utt_006",
+    "intent": "search",
+    "sku_ids": ["LXR-SH-001"],
+    "text": "Men ke liye white Atlas Leather Sneaker size 42 dikhao please"
+  },
+  {
+    "id": "utt_007",
+    "intent": "search",
+    "sku_ids": ["LXR-SH-003"],
+    "text": "Women ke liye red Etoile Pump 90 evening wear shoes search karo"
+  },
+  {
+    "id": "utt_008",
+    "intent": "search",
+    "sku_ids": ["LXR-SH-004"],
+    "text": "Office business look ke liye brown Heritage Derby shoes dikhana"
+  },
+  {
+    "id": "utt_009",
+    "intent": "search",
+    "sku_ids": ["LXR-JK-001"],
+    "text": "Blue Reversible Monogram Blouson jacket men medium size mein hai kya"
+  },
+  {
+    "id": "utt_010",
+    "intent": "search",
+    "sku_ids": ["LXR-JK-006"],
+    "text": "Women ke liye beige Camel Wool Coat business occasion ke liye chahiye"
+  },
+  {
+    "id": "utt_011",
+    "intent": "search",
+    "sku_ids": ["LXR-JK-008"],
+    "text": "Show me the green Jade Silk Bomber jacket for evening wear"
+  },
+  {
+    "id": "utt_012",
+    "intent": "search",
+    "sku_ids": ["LXR-DR-001"],
+    "text": "Black Gala Silk Gown women evening party ke liye dikhao"
+  },
+  {
+    "id": "utt_013",
+    "intent": "search",
+    "sku_ids": ["LXR-DR-002"],
+    "text": "Festive wear ke liye multicolor Fleur Midi Dress silk mein chahiye"
+  },
+  {
+    "id": "utt_014",
+    "intent": "search",
+    "sku_ids": ["LXR-TR-001"],
+    "text": "Travel ke liye brown Voyager Duffle 50 monogram canvas bag dikhao"
+  },
+  {
+    "id": "utt_015",
+    "intent": "search",
+    "sku_ids": ["LXR-JW-002"],
+    "text": "Silver Lumiere Pendant Necklace women evening wear ke liye search karo"
+  },
+  {
+    "id": "utt_016",
+    "intent": "search",
+    "sku_ids": ["LXR-WT-001"],
+    "text": "Men ke liye silver Meridian Automatic 41 watch details dikhao"
+  },
+  {
+    "id": "utt_017",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-HB-006"],
+    "text": "One thousand dollars ke neeche pink Rosa Mini Crossbody handbag dikhao"
+  },
+  {
+    "id": "utt_018",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-SH-005"],
+    "text": "Under 700 dollars women ke liye pink Nova Sneaker available hai kya"
+  },
+  {
+    "id": "utt_019",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-JK-002"],
+    "text": "Black Midnight Leather Jacket chahiye evening wear ke liye under 4500 dollars"
+  },
+  {
+    "id": "utt_020",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-JK-004"],
+    "text": "Twelve hundred dollars budget mein blue Indigo Denim Trucker jacket dikhao"
+  },
+  {
+    "id": "utt_021",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-JK-007"],
+    "text": "Grey Soft Knit Cardigan wool mein 1300 dollars ke andar milega kya"
+  },
+  {
+    "id": "utt_022",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-TP-001", "LXR-TP-004"],
+    "text": "Men ke liye shirts dikhao under 1000 dollars like Riviera Silk Shirt ya Oxford Poplin Shirt"
+  },
+  {
+    "id": "utt_023",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-TP-002", "LXR-TP-005"],
+    "text": "Five hundred dollars ke neeche cotton t-shirts dikhao Signature Cotton Tee ya Sunburst Logo Tee"
+  },
+  {
+    "id": "utt_024",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-PT-001", "LXR-PT-002"],
+    "text": "Nine hundred dollars ke andar Selvedge Slim Jeans ya Tailored Wool Trousers dikhana"
+  },
+  {
+    "id": "utt_025",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-SL-001", "LXR-SL-002"],
+    "text": "Six hundred dollars budget mein Compact Monogram Wallet ya Slim Epi Card Holder batao"
+  },
+  {
+    "id": "utt_026",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-SG-001", "LXR-SG-002"],
+    "text": "Under 550 dollars sunglasses dikhao Solstice Aviator aur Chat Noir Cat Eye"
+  },
+  {
+    "id": "utt_027",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-BT-001", "LXR-BT-002"],
+    "text": "Eight hundred dollars ke neeche Signature Reversible Belt ya Statement Chain Belt search karo"
+  },
+  {
+    "id": "utt_028",
+    "intent": "price_filter",
+    "sku_ids": ["LXR-FR-001", "LXR-AC-001"],
+    "text": "Under 450 dollars gifting ke liye Nuit Doree Travel Spray ya Lumen Bag Charm dikhao"
+  },
+  {
+    "id": "utt_029",
+    "intent": "price_watch",
+    "sku_ids": ["LXR-SH-002"],
+    "text": "Black Volt Runner Sneaker 550 dollars ke neeche aaye toh auto buy kar dena"
+  },
+  {
+    "id": "utt_030",
+    "intent": "price_watch",
+    "sku_ids": ["LXR-SH-001"],
+    "text": "White Atlas Leather Sneaker pe price watch lagao buy if it drops below 650"
+  },
+  {
+    "id": "utt_031",
+    "intent": "price_watch",
+    "sku_ids": ["LXR-HB-003"],
+    "text": "Noor Crossbody abhi 1199 pe sale mein hai agar 1100 tak gire toh order kar dena"
+  },
+  {
+    "id": "utt_032",
+    "intent": "price_watch",
+    "sku_ids": ["LXR-JK-003"],
+    "text": "Green Alpine Puffer Jacket 1800 dollars ke neeche drop ho toh buy watch set karo"
+  },
+  {
+    "id": "utt_033",
+    "intent": "price_watch",
+    "sku_ids": ["LXR-JK-005"],
+    "text": "Red Varsity Wool Jacket ka price 2300 ke neeche aaye toh mujhe buy karwana"
+  },
+  {
+    "id": "utt_034",
+    "intent": "price_watch",
+    "sku_ids": ["LXR-DR-003"],
+    "text": "White Ivory Knit Dress 1500 dollars pe aaye toh concierge auto purchase kar le"
+  },
+  {
+    "id": "utt_035",
+    "intent": "price_watch",
+    "sku_ids": ["LXR-TR-002"],
+    "text": "Grey Horizon Rolling Luggage 55 pe alert lagao target price 3800 dollars"
+  },
+  {
+    "id": "utt_036",
+    "intent": "price_watch",
+    "sku_ids": ["LXR-JW-001"],
+    "text": "Gold Halo Gold Ring festive ke liye 950 ke neeche gire toh kharid lena"
+  },
+  {
+    "id": "utt_037",
+    "intent": "add_to_cart",
+    "sku_ids": ["LXR-HB-001"],
+    "text": "Aurelia Tote black handbag ko mere bag mein add kar do"
+  },
+  {
+    "id": "utt_038",
+    "intent": "add_to_cart",
+    "sku_ids": ["LXR-TP-003"],
+    "text": "Noir Pique Polo black large size cart mein daal do please"
+  },
+  {
+    "id": "utt_039",
+    "intent": "add_to_cart",
+    "sku_ids": ["LXR-SL-002"],
+    "text": "Slim Epi Card Holder 330 dollars wala bag mein add karo"
+  },
+  {
+    "id": "utt_040",
+    "intent": "add_to_cart",
+    "sku_ids": ["LXR-SL-003"],
+    "text": "Beige Sand Leather Pouch ko shopping cart mein add kar dena"
+  },
+  {
+    "id": "utt_041",
+    "intent": "add_to_cart",
+    "sku_ids": ["LXR-PT-003"],
+    "text": "Black Summit Ski Pants medium size mere bag mein add karo"
+  },
+  {
+    "id": "utt_042",
+    "intent": "add_to_cart",
+    "sku_ids": ["LXR-JW-003", "LXR-JW-004"],
+    "text": "Link Chain Bracelet aur Petal Stud Earrings dono ko cart mein add kar do"
+  },
+  {
+    "id": "utt_043",
+    "intent": "add_to_cart",
+    "sku_ids": ["LXR-WT-002"],
+    "text": "Diver Rubber Strap black watch strap ko mere bag mein daal do"
+  },
+  {
+    "id": "utt_044",
+    "intent": "add_to_cart",
+    "sku_ids": ["LXR-FR-001"],
+    "text": "Nuit Doree Travel Spray 290 dollars wala abhi cart mein add karo"
+  },
+  {
+    "id": "utt_045",
+    "intent": "checkout",
+    "sku_ids": ["LXR-SH-002"],
+    "text": "Mera bag checkout kar do Bloxchain routine settlement se under 1000 dollars"
+  },
+  {
+    "id": "utt_046",
+    "intent": "checkout",
+    "sku_ids": ["LXR-JK-002"],
+    "text": "Midnight Leather Jacket ke liye review before settle request bhej do treasury pe"
+  },
+  {
+    "id": "utt_047",
+    "intent": "checkout",
+    "sku_ids": ["LXR-SG-001", "LXR-SL-001"],
+    "text": "Solstice Aviator aur Compact Monogram Wallet ka cart mandate sign karke checkout karo"
+  },
+  {
+    "id": "utt_048",
+    "intent": "checkout",
+    "sku_ids": ["LXR-HB-006"],
+    "text": "Rosa Mini Crossbody ko Hedera USDC payment preference ke saath checkout kar do"
+  },
+  {
+    "id": "utt_049",
+    "intent": "checkout",
+    "sku_ids": ["LXR-TP-002", "LXR-BT-001"],
+    "text": "Signature Cotton Tee aur Signature Reversible Belt ka live price quote aur total batao"
+  },
+  {
+    "id": "utt_050",
+    "intent": "checkout",
+    "sku_ids": ["LXR-WT-001"],
+    "text": "Merchant luxorfashion dot eth verify karke Meridian Automatic 41 ka order quote banao"
+  }
+]
